@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DentalFlow Pro — Dental Clinic Booking & POS</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+:root{--teal:#0d9488;--teal2:#14b8a6;--navy:#0f2a3d;--bg:#f3f7f8;--card:#fff;--mut:#64748b;--line:#e2e8f0;--amber:#f59e0b;--red:#ef4444;--green:#16a34a}
+body{background:var(--bg);color:#0f172a}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;font-weight:600}
+.btn{background:var(--teal);color:#fff}.btn:hover{background:#0f766e}.ghost{background:#eef6f6;color:var(--navy)}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px}
+label{font-size:12px;font-weight:700;color:var(--mut);display:block;margin:10px 0 5px;text-transform:uppercase;letter-spacing:.04em}
+/* Login */
+#login{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr}
+.hero{background:linear-gradient(150deg,#0f2a3d,#0d9488);color:#fff;padding:64px;display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-size:52px;line-height:1.05;margin:18px 0}.hero p{font-size:18px;opacity:.9;max-width:520px;line-height:1.6}
+.logo{font-size:26px;font-weight:900}.logo span{color:#5eead4}
+.pills{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}.pill{background:rgba(255,255,255,.14);padding:8px 14px;border-radius:999px;font-size:13px}
+.loginbox{display:flex;align-items:center;justify-content:center;padding:40px}
+.lcard{background:#fff;border-radius:20px;padding:36px;width:100%;max-width:420px;box-shadow:0 20px 50px rgba(15,42,61,.12)}
+.lcard h2{font-size:26px;margin-bottom:6px}.sub{color:var(--mut);font-size:14px}
+.demo{background:#f0fdfa;border:1px dashed var(--teal2);border-radius:12px;padding:12px 14px;font-size:13px;margin:16px 0;line-height:1.7}
+.rolebtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+/* App */
+#app{display:none;min-height:100vh}
+aside{position:fixed;inset:0 auto 0 0;width:240px;background:var(--navy);color:#fff;padding:24px 16px;display:flex;flex-direction:column}
+aside .logo{padding:0 8px 20px}
+.nav button{display:flex;width:100%;gap:10px;background:none;color:#cbd5e1;text-align:left;padding:11px 12px;margin:2px 0;font-size:14px}
+.nav button.on,.nav button:hover{background:rgba(20,184,166,.18);color:#fff}
+.userbox{margin-top:auto;background:rgba(255,255,255,.08);border-radius:14px;padding:14px;font-size:13px;line-height:1.6}
+main{margin-left:240px;padding:28px 34px;max-width:1400px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:16px;flex-wrap:wrap}
+.top h2{font-size:28px}.top p{color:var(--mut);font-size:14px;margin-top:3px}
+.grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.kpi b{font-size:30px;display:block;margin:6px 0}.kpi span{color:var(--mut);font-size:13px;font-weight:600}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.t-green{background:#dcfce7;color:#166534}.t-amber{background:#fef3c7;color:#92400e}.t-red{background:#fee2e2;color:#991b1b}.t-blue{background:#dbeafe;color:#1e40af}.t-grey{background:#e2e8f0;color:#475569}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mut);font-size:12px;text-transform:uppercase;padding:10px 8px;border-bottom:1px solid var(--line)}
+td{padding:12px 8px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.two{grid-template-columns:1.6fr 1fr}.three{grid-template-columns:repeat(3,1fr)}
+.bar{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--teal2))}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f1f5f9;font-size:14px}
+.modal{display:none;position:fixed;inset:0;background:rgba(15,42,61,.55);align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal.open{display:flex}.mbox{background:#fff;border-radius:18px;padding:26px;width:100%;max-width:560px;max-height:92vh;overflow:auto}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;padding:14px 18px;border-radius:12px;display:none;z-index:99;font-weight:600}
+.search{max-width:340px}
+.av{width:38px;height:38px;border-radius:50%;background:#ccfbf1;color:#0f766e;display:inline-flex;align-items:center;justify-content:center;font-weight:800;margin-right:10px}
+@media(max-width:900px){#login{grid-template-columns:1fr}.hero{padding:36px}aside{position:static;width:auto}main{margin:0;padding:20px}.kpis,.two,.three{grid-template-columns:1fr}}
+@media print{aside,.top .btn,.no-print{display:none}main{margin:0}}
+</style></head><body>
+
+<section id="login">
+ <div class="hero"><div class="logo">Dental<span>Flow</span> Pro</div>
+  <h1>Your whole dental clinic, one calm screen.</h1>
+  <p>Appointments, patients, treatments, billing and dues — built for small dental clinics that still run on notebooks and WhatsApp.</p>
+  <div class="pills"><span class="pill">Chair-wise booking</span><span class="pill">POS billing</span><span class="pill">Due tracking</span><span class="pill">Works offline</span><span class="pill">No monthly fee</span></div>
+ </div>
+ <div class="loginbox"><div class="lcard"><h2>Welcome back</h2><p class="sub">Sign in to BrightSmile Dental Studio</p>
+  <div class="demo"><b>Demo accounts</b><br>Admin — admin@dentalflow.demo / admin123<br>Staff — staff@dentalflow.demo / staff123</div>
+  <label>Email</label><input id="lemail" value="admin@dentalflow.demo">
+  <label>Password</label><input id="lpass" type="password" value="admin123">
+  <button class="btn" style="width:100%;margin-top:18px" onclick="doLogin()">Sign in</button>
+  <div class="rolebtns"><button class="ghost" onclick="fill('admin')">Use Admin demo</button><button class="ghost" onclick="fill('staff')">Use Staff demo</button></div>
+  <p class="sub" style="margin-top:16px;text-align:center">Free Lite: 1 dentist · Pro $79: unlimited</p>
+ </div></div>
+</section>
+
+<section id="app">
+<aside><div class="logo">Dental<span>Flow</span></div><nav class="nav" id="nav"></nav>
+ <div class="userbox"><b id="uname"></b><br><span id="urole"></span><br><button class="ghost" style="margin-top:10px;width:100%" onclick="logout()">Sign out</button></div>
+</aside>
+<main><div class="top"><div><h2 id="ptitle"></h2><p id="psub"></p></div><div id="pactions"></div></div><div id="view"></div></main>
+</section>
+
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'$'+Number(n||0).toLocaleString(undefined,{minimumFractionDigits:0});
+const today=()=>new Date().toISOString().slice(0,10);
+let user=null,page='dashboard';
+const seed={
+ clinic:{name:'BrightSmile Dental Studio',phone:'+1 555 014 2288',address:'12 Pearl Avenue',currency:'$'},
+ dentists:[{id:1,name:'Dr. Sarah Rahman',spec:'Implantologist',chair:'Chair 1'},{id:2,name:'Dr. James Lee',spec:'Orthodontist',chair:'Chair 2'},{id:3,name:'Dr. Maria Gomez',spec:'General Dentist',chair:'Chair 3'}],
+ services:[{id:1,name:'Consultation & X-Ray',price:40,dur:30},{id:2,name:'Teeth Cleaning',price:60,dur:45},{id:3,name:'Composite Filling',price:90,dur:60},{id:4,name:'Root Canal Treatment',price:280,dur:90},{id:5,name:'Dental Implant',price:950,dur:120},{id:6,name:'Braces — Monthly Visit',price:120,dur:40},{id:7,name:'Teeth Whitening',price:180,dur:60},{id:8,name:'Tooth Extraction',price:110,dur:45}],
+ patients:[
+  {id:1,name:'Emma Wilson',phone:'+1 555 010 1122',age:34,gender:'Female',note:'Sensitive lower molars',visits:6,spent:1240},
+  {id:2,name:'Liam Carter',phone:'+1 555 010 3344',age:41,gender:'Male',note:'Implant follow-up',visits:4,spent:1980},
+  {id:3,name:'Sofia Ahmed',phone:'+1 555 010 5566',age:27,gender:'Female',note:'Braces since March',visits:9,spent:1080},
+  {id:4,name:'Noah Bennett',phone:'+1 555 010 7788',age:52,gender:'Male',note:'Diabetic — morning slots',visits:3,spent:460},
+  {id:5,name:'Ava Thompson',phone:'+1 555 010 9900',age:19,gender:'Female',note:'Wisdom tooth pain',visits:2,spent:150},
+  {id:6,name:'Lucas Meyer',phone:'+1 555 011 2233',age:63,gender:'Male',note:'Denture fitting',visits:5,spent:720}],
+ appointments:[
+  {id:1,patient:'Emma Wilson',dentist:'Dr. Sarah Rahman',service:'Teeth Cleaning',date:today(),time:'09:00',status:'Completed',fee:60},
+  {id:2,patient:'Liam Carter',dentist:'Dr. Sarah Rahman',service:'Dental Implant',date:today(),time:'10:30',status:'In chair',fee:950},
+  {id:3,patient:'Sofia Ahmed',dentist:'Dr. James Lee',service:'Braces — Monthly Visit',date:today(),time:'12:00',status:'Confirmed',fee:120},
+  {id:4,patient:'Ava Thompson',dentist:'Dr. Maria Gomez',service:'Consultation & X-Ray',date:today(),time:'14:00',status:'Confirmed',fee:40},
+  {id:5,patient:'Noah Bennett',dentist:'Dr. Maria Gomez',service:'Composite Filling',date:today(),time:'15:30',status:'Waiting',fee:90},
+  {id:6,patient:'Lucas Meyer',dentist:'Dr. Sarah Rahman',service:'Consultation & X-Ray',date:today(),time:'17:00',status:'Confirmed',fee:40}],
+ invoices:[
+  {id:'INV-1042',patient:'Emma Wilson',items:'Teeth Cleaning',total:60,paid:60,date:today(),method:'Card'},
+  {id:'INV-1041',patient:'Liam Carter',items:'Dental Implant (1st stage)',total:950,paid:500,date:today(),method:'Bank'},
+  {id:'INV-1040',patient:'Sofia Ahmed',items:'Braces — Monthly Visit',total:120,paid:120,date:today(),method:'Cash'},
+  {id:'INV-1039',patient:'Noah Bennett',items:'Root Canal Treatment',total:280,paid:180,date:today(),method:'Cash'},
+  {id:'INV-1038',patient:'Lucas Meyer',items:'Teeth Whitening',total:180,paid:180,date:today(),method:'Card'}]
+};
+let db=JSON.parse(localStorage.getItem('dentalflow')||'null')||structuredClone(seed);
+const save=()=>localStorage.setItem('dentalflow',JSON.stringify(db));
+function toast(m){$('toast').textContent=m;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
+function fill(r){$('lemail').value=r+'@dentalflow.demo';$('lpass').value=r+'123'}
+function doLogin(){
+ const e=$('lemail').value.trim(),p=$('lpass').value;
+ if(e==='admin@dentalflow.demo'&&p==='admin123')user={name:'Dr. Sarah Rahman',role:'Admin'};
+ else if(e==='staff@dentalflow.demo'&&p==='staff123')user={name:'Reception Desk',role:'Staff'};
+ else return toast('Wrong email or password — use a demo account');
+ $('login').style.display='none';$('app').style.display='block';
+ $('uname').textContent=user.name;$('urole').textContent=user.role+' · '+db.clinic.name;renderNav();go('dashboard');
+}
+function logout(){location.reload()}
+const pages=[['dashboard','▦ Dashboard'],['appointments','◷ Appointments'],['patients','♟ Patients'],['pos','▤ Billing / POS'],['services','✚ Treatments'],['reports','↗ Reports'],['settings','⚙ Settings']];
+function renderNav(){$('nav').innerHTML=pages.filter(p=>user.role==='Admin'||!['reports','settings'].includes(p[0])).map(p=>`<button class="${page===p[0]?'on':''}" onclick="go('${p[0]}')">${p[1]}</button>`).join('')}
+function go(p){page=p;renderNav();({dashboard,appointments,patients,pos,services,reports,settings}[p])()}
+function head(t,s,a=''){$('ptitle').textContent=t;$('psub').textContent=s;$('pactions').innerHTML=a}
+const tag=s=>`<span class="tag ${s==='Completed'||s==='Paid'?'t-green':s==='In chair'?'t-blue':s==='Waiting'?'t-amber':s==='Cancelled'?'t-red':'t-grey'}">${s}</span>`;
+const initials=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2);
+
+function dashboard(){
+ const rev=db.invoices.reduce((a,i)=>a+i.paid,0),due=db.invoices.reduce((a,i)=>a+i.total-i.paid,0);
+ head('Good morning, '+user.name.replace('Dr. ','').split(' ')[0],'Today at '+db.clinic.name+' · '+new Date().toDateString(),`<button class="btn" onclick="apptForm()">+ New appointment</button>`);
+ $('view').innerHTML=`
+ <div class="grid kpis">
+  <div class="card kpi"><span>Today's appointments</span><b>${db.appointments.length}</b>${tag('3 chairs busy')}</div>
+  <div class="card kpi"><span>Collected</span><b>${money(rev)}</b><span style="color:var(--green)">▲ 18% vs yesterday</span></div>
+  <div class="card kpi"><span>Outstanding dues</span><b>${money(due)}</b><span>2 patients to remind</span></div>
+  <div class="card kpi"><span>Total patients</span><b>${db.patients.length*47+db.patients.length}</b><span>+12 this week</span></div>
+ </div>
+ <div class="grid two" style="margin-top:16px">
+  <div class="card"><h3>Today's chair schedule</h3>${db.appointments.map(a=>`<div class="row"><div><span class="av">${initials(a.patient)}</span><b>${a.patient}</b><br><small style="color:var(--mut);margin-left:48px">${a.time} · ${a.service} · ${a.dentist}</small></div>${tag(a.status)}</div>`).join('')}</div>
+  <div class="card"><h3>Chair utilisation</h3>${db.dentists.map((d,i)=>`<div style="margin:16px 0"><div class="row" style="border:0;padding:0 0 6px"><b>${d.chair}</b><span>${[86,64,72][i]}%</span></div><div class="bar"><i style="width:${[86,64,72][i]}%"></i></div><small style="color:var(--mut)">${d.name} · ${d.spec}</small></div>`).join('')}
+  <h3 style="margin-top:20px">Needs attention</h3><div class="row"><span>Liam Carter — implant balance</span><b>${money(450)}</b></div><div class="row"><span>Noah Bennett — root canal due</span><b>${money(100)}</b></div></div>
+ </div>`;
+}
+function appointments(){
+ head('Appointments','Book, confirm and move patients between chairs',`<button class="btn" onclick="apptForm()">+ New appointment</button>`);
+ $('view').innerHTML=`<div class="card"><table><tr><th>Time</th><th>Patient</th><th>Treatment</th><th>Dentist</th><th>Fee</th><th>Status</th><th></th></tr>
+ ${db.appointments.map(a=>`<tr><td><b>${a.time}</b><br><small>${a.date}</small></td><td><span class="av">${initials(a.patient)}</span><b>${a.patient}</b></td><td>${a.service}</td><td>${a.dentist}</td><td>${money(a.fee)}</td><td>${tag(a.status)}</td>
+ <td><select onchange="setStatus(${a.id},this.value)" style="width:130px"><option>Confirmed</option><option>Waiting</option><option>In chair</option><option>Completed</option><option>Cancelled</option></select></td></tr>`).join('')}</table></div>`;
+}
+function setStatus(id,s){db.appointments.find(a=>a.id===id).status=s;save();toast('Status updated');appointments()}
+function apptForm(){
+ openModal(`<h3>New appointment</h3><label>Patient</label><select id="f_pat">${db.patients.map(p=>`<option>${p.name}</option>`).join('')}</select>
+ <div class="f2"><div><label>Treatment</label><select id="f_svc">${db.services.map(s=>`<option value="${s.name}|${s.price}">${s.name} — ${money(s.price)}</option>`).join('')}</select></div>
+ <div><label>Dentist</label><select id="f_den">${db.dentists.map(d=>`<option>${d.name}</option>`).join('')}</select></div>
+ <div><label>Date</label><input id="f_date" type="date" value="${today()}"></div><div><label>Time</label><input id="f_time" type="time" value="11:00"></div></div>
+ <button class="btn" style="width:100%;margin-top:18px" onclick="saveAppt()">Book appointment</button>`);
+}
+function saveAppt(){const[s,f]=$('f_svc').value.split('|');db.appointments.push({id:Date.now(),patient:$('f_pat').value,dentist:$('f_den').value,service:s,date:$('f_date').value,time:$('f_time').value,status:'Confirmed',fee:+f});save();closeModal();toast('Appointment booked');go('appointments')}
+function patients(q=''){
+ head('Patients','Search, history and balances in one place',`<button class="btn" onclick="patForm()">+ Add patient</button>`);
+ const list=db.patients.filter(p=>p.name.toLowerCase().includes(q.toLowerCase()));
+ $('view').innerHTML=`<div class="card"><input class="search" placeholder="Search patient name…" value="${q}" oninput="patients(this.value)">
+ <table style="margin-top:14px"><tr><th>Patient</th><th>Phone</th><th>Age</th><th>Note</th><th>Visits</th><th>Total spent</th></tr>
+ ${list.map(p=>`<tr><td><span class="av">${initials(p.name)}</span><b>${p.name}</b></td><td>${p.phone}</td><td>${p.age} · ${p.gender}</td><td>${p.note}</td><td>${p.visits}</td><td><b>${money(p.spent)}</b></td></tr>`).join('')}</table></div>`;
+}
+function patForm(){openModal(`<h3>Add patient</h3><label>Name</label><input id="p_name"><div class="f2"><div><label>Phone</label><input id="p_phone"></div><div><label>Age</label><input id="p_age" type="number"></div></div><label>Clinical note</label><input id="p_note"><button class="btn" style="width:100%;margin-top:18px" onclick="savePat()">Save patient</button>`)}
+function savePat(){db.patients.push({id:Date.now(),name:$('p_name').value||'New Patient',phone:$('p_phone').value,age:+$('p_age').value||0,gender:'—',note:$('p_note').value,visits:0,spent:0});save();closeModal();toast('Patient added');patients()}
+function pos(){
+ head('Billing / POS','Create an invoice, take part-payment, print receipt',`<button class="btn" onclick="invForm()">+ New invoice</button>`);
+ $('view').innerHTML=`<div class="card"><table><tr><th>Invoice</th><th>Patient</th><th>Treatment</th><th>Total</th><th>Paid</th><th>Due</th><th>Method</th><th></th></tr>
+ ${db.invoices.map(i=>`<tr><td><b>${i.id}</b></td><td>${i.patient}</td><td>${i.items}</td><td>${money(i.total)}</td><td>${money(i.paid)}</td><td>${i.total>i.paid?tag('Due '+money(i.total-i.paid)):tag('Paid')}</td><td>${i.method}</td><td><button class="ghost" onclick="receipt('${i.id}')">Receipt</button></td></tr>`).join('')}</table></div>`;
+}
+function invForm(){openModal(`<h3>New invoice</h3><label>Patient</label><select id="i_pat">${db.patients.map(p=>`<option>${p.name}</option>`).join('')}</select>
+<label>Treatment</label><select id="i_svc" onchange="document.getElementById('i_total').value=this.value.split('|')[1]">${db.services.map(s=>`<option value="${s.name}|${s.price}">${s.name} — ${money(s.price)}</option>`).join('')}</select>
+<div class="f2"><div><label>Total</label><input id="i_total" type="number" value="40"></div><div><label>Paid now</label><input id="i_paid" type="number" value="40"></div></div>
+<label>Method</label><select id="i_m"><option>Cash</option><option>Card</option><option>Bank</option><option>Mobile wallet</option></select>
+<button class="btn" style="width:100%;margin-top:18px" onclick="saveInv()">Save invoice</button>`)}
+function saveInv(){db.invoices.unshift({id:'INV-'+(1043+db.invoices.length),patient:$('i_pat').value,items:$('i_svc').value.split('|')[0],total:+$('i_total').value,paid:+$('i_paid').value,date:today(),method:$('i_m').value});save();closeModal();toast('Invoice saved');pos()}
+function receipt(id){const i=db.invoices.find(x=>x.id===id);openModal(`<div style="text-align:center"><div class="logo" style="color:var(--navy)">Dental<span>Flow</span></div><p class="sub">${db.clinic.name} · ${db.clinic.address}<br>${db.clinic.phone}</p></div>
+<div class="row"><span>Invoice</span><b>${i.id}</b></div><div class="row"><span>Patient</span><b>${i.patient}</b></div><div class="row"><span>Treatment</span><b>${i.items}</b></div>
+<div class="row"><span>Total</span><b>${money(i.total)}</b></div><div class="row"><span>Paid (${i.method})</span><b>${money(i.paid)}</b></div><div class="row"><span>Balance due</span><b>${money(i.total-i.paid)}</b></div>
+<button class="btn no-print" style="width:100%;margin-top:16px" onclick="window.print()">Print receipt</button>`)}
+function services(){
+ head('Treatments','Price list patients see at reception',user.role==='Admin'?`<button class="btn" onclick="svcForm()">+ Add treatment</button>`:'');
+ $('view').innerHTML=`<div class="grid three">${db.services.map(s=>`<div class="card"><span class="tag t-blue">${s.dur} min</span><h3 style="margin:12px 0 6px">${s.name}</h3><b style="font-size:26px">${money(s.price)}</b><p class="sub">Booked ${8+s.id*3} times this month</p></div>`).join('')}</div>`;
+}
+function svcForm(){openModal(`<h3>Add treatment</h3><label>Name</label><input id="s_name"><div class="f2"><div><label>Price</label><input id="s_price" type="number"></div><div><label>Minutes</label><input id="s_dur" type="number" value="30"></div></div><button class="btn" style="width:100%;margin-top:18px" onclick="db.services.push({id:Date.now(),name:document.getElementById('s_name').value,price:+document.getElementById('s_price').value,dur:+document.getElementById('s_dur').value});save();closeModal();services()">Save</button>`)}
+function reports(){
+ const rev=db.invoices.reduce((a,i)=>a+i.paid,0);
+ head('Reports','Admin only · revenue, dues and dentist performance',`<button class="ghost" onclick="exportCSV()">Export CSV</button>`);
+ $('view').innerHTML=`<div class="grid kpis"><div class="card kpi"><span>Collected</span><b>${money(rev)}</b></div><div class="card kpi"><span>Invoiced</span><b>${money(db.invoices.reduce((a,i)=>a+i.total,0))}</b></div><div class="card kpi"><span>Collection rate</span><b>82%</b></div><div class="card kpi"><span>Avg. ticket</span><b>${money(rev/db.invoices.length)}</b></div></div>
+ <div class="card" style="margin-top:16px"><h3>Revenue by dentist</h3>${db.dentists.map((d,i)=>`<div style="margin:14px 0"><div class="row" style="border:0;padding:0 0 6px"><b>${d.name}</b><span>${money([1840,1260,980][i])}</span></div><div class="bar"><i style="width:${[92,63,49][i]}%"></i></div></div>`).join('')}</div>`;
+}
+function exportCSV(){const csv='Invoice,Patient,Total,Paid\n'+db.invoices.map(i=>[i.id,i.patient,i.total,i.paid].join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='dentalflow-invoices.csv';a.click();toast('CSV exported')}
+function settings(){
+ head('Settings','Admin only · clinic profile, users and backup','');
+ $('view').innerHTML=`<div class="grid two"><div class="card"><h3>Clinic profile</h3><label>Clinic name</label><input id="c_name" value="${db.clinic.name}"><label>Phone</label><input id="c_phone" value="${db.clinic.phone}"><label>Address</label><input id="c_addr" value="${db.clinic.address}"><button class="btn" style="margin-top:16px" onclick="db.clinic={name:document.getElementById('c_name').value,phone:document.getElementById('c_phone').value,address:document.getElementById('c_addr').value};save();toast('Settings saved')">Save settings</button></div>
+ <div class="card"><h3>Users & roles</h3><div class="row"><span>admin@dentalflow.demo</span>${tag('Admin')}</div><div class="row"><span>staff@dentalflow.demo</span>${tag('Staff')}</div>
+ <p class="sub" style="margin:12px 0">Staff can book and bill. Only Admin sees Reports and Settings.</p>
+ <h3>Backup</h3><button class="ghost" onclick="exportCSV()">Export invoices CSV</button> <button class="ghost" onclick="if(confirm('Reset demo data?')){localStorage.removeItem('dentalflow');location.reload()}">Reset demo data</button></div></div>`;
+}
+function openModal(h){$('mbox').innerHTML=h;$('modal').classList.add('open')}
+function closeModal(){$('modal').classList.remove('open')}
+$('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+</script></body></html>

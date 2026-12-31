@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhysioFlow Pro — Physiotherapy Booking &amp; POS</title>
+<meta name="description" content="Appointments, therapists, treatment plans, patients, billing/POS with part-payments and reports for physiotherapy clinics.">
+<style>
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root{--vio:#6d28d9;--vio2:#8b5cf6;--mint:#0d9488;--ink:#1e1b2e;--bg:#f5f4fa;--card:#fff;--mut:#6b7280;--line:#e6e3f2;--amber:#f59e0b;--red:#ef4444;--green:#16a34a}
+body{background:var(--bg);color:#17141f}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;font-weight:600;font-size:14px}
+.btn{background:var(--vio);color:#fff}.btn:hover{background:#5b21b6}.btn.mint{background:var(--mint)}.ghost{background:#efeafd;color:var(--ink)}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px}
+label{font-size:12px;font-weight:700;color:var(--mut);display:block;margin:12px 0 5px;text-transform:uppercase;letter-spacing:.04em}
+/* Login */
+#login{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr}
+.hero{background:linear-gradient(150deg,#1e1b2e 10%,#6d28d9 65%,#0d9488 130%);color:#fff;padding:64px;display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-size:52px;line-height:1.05;margin:18px 0}.hero p{font-size:18px;opacity:.92;max-width:540px;line-height:1.6}
+.logo{font-size:26px;font-weight:900}.logo span{color:#c4b5fd}
+.pills{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}.pill{background:rgba(255,255,255,.15);padding:8px 14px;border-radius:999px;font-size:13px}
+.loginbox{display:flex;align-items:center;justify-content:center;padding:40px}
+.lcard{background:#fff;border-radius:20px;padding:36px;width:100%;max-width:420px;box-shadow:0 20px 50px rgba(30,27,46,.14)}
+.lcard h2{font-size:26px;margin-bottom:6px}.sub{color:var(--mut);font-size:14px}
+.demo{background:#f5f0ff;border:1px dashed var(--vio2);border-radius:12px;padding:12px 14px;font-size:13px;margin:16px 0;line-height:1.7}
+.rolebtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+/* App */
+#app{display:none;min-height:100vh}
+aside{position:fixed;inset:0 auto 0 0;width:244px;background:var(--ink);color:#fff;padding:24px 16px;display:flex;flex-direction:column;z-index:20}
+aside .logo{padding:0 8px 6px}.clinic{padding:0 8px 18px;font-size:12px;color:#a5a0c0}
+.nav button{display:flex;width:100%;gap:10px;background:none;color:#c9c4e4;text-align:left;padding:11px 12px;margin:2px 0;font-size:14px}
+.nav button.on,.nav button:hover{background:rgba(139,92,246,.22);color:#fff}
+.userbox{margin-top:auto;background:rgba(255,255,255,.08);border-radius:14px;padding:14px;font-size:13px;line-height:1.6}
+main{margin-left:244px;padding:28px 34px;max-width:1420px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:16px;flex-wrap:wrap}
+.top h2{font-size:28px}.top p{color:var(--mut);font-size:14px;margin-top:3px}
+.grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(4,1fr)}.cols2{grid-template-columns:1.5fr 1fr}.cols3{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.kpi small{color:var(--mut);font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.05em}
+.kpi b{display:block;font-size:30px;margin:6px 0 2px}.kpi span{font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:10px 8px;border-bottom:1px solid var(--line)}
+td{padding:12px 8px;border-bottom:1px solid #f0eef8;vertical-align:middle}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.b-confirmed{background:#ede9fe;color:#6d28d9}.b-checked{background:#fef3c7;color:#92400e}.b-session{background:#ccfbf1;color:#115e59}
+.b-completed,.b-paid,.b-active{background:#dcfce7;color:#166534}.b-cancelled{background:#fee2e2;color:#991b1b}.b-partial{background:#ffedd5;color:#9a3412}.b-due{background:#fee2e2;color:#991b1b}
+.av{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;flex:none}
+.row{display:flex;align-items:center;gap:12px}.grow{flex:1}.mut{color:var(--mut);font-size:13px}.right{text-align:right}
+.bar{height:9px;background:#ede9fe;border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--vio),var(--mint));border-radius:99px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.toolbar input,.toolbar select{width:auto;min-width:170px}
+.modal{position:fixed;inset:0;background:rgba(23,20,31,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal.open{display:flex}.mbox{background:#fff;border-radius:18px;padding:26px;width:100%;max-width:560px;max-height:92vh;overflow:auto}
+.mbox h3{font-size:20px;margin-bottom:4px}.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--ink);color:#fff;padding:14px 18px;border-radius:12px;display:none;z-index:99;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.chart{display:flex;align-items:flex-end;gap:14px;height:170px;padding-top:16px}
+.col{flex:1;text-align:center}.col i{display:block;background:linear-gradient(180deg,var(--vio2),var(--vio));border-radius:8px 8px 3px 3px;margin:0 auto;width:70%}
+.col small{color:var(--mut);display:block;margin-top:8px}.col b{font-size:12px}
+.posgrid{display:grid;grid-template-columns:1fr 380px;gap:16px;align-items:start}
+.svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.svc button{text-align:left;background:#faf9ff;border:1px solid var(--line);padding:16px}.svc button:hover{border-color:var(--vio2)}
+.svc b{display:block;font-size:15px;margin-bottom:4px}.svc span{color:var(--mut);font-size:13px}.svc .pr{color:var(--vio);font-weight:800;font-size:17px;margin-top:8px;display:block}
+.total{display:flex;justify-content:space-between;padding:7px 0;font-size:14px}.total.big{font-size:19px;font-weight:900;border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
+@media(max-width:980px){.kpis,.cols3{grid-template-columns:1fr 1fr}.cols2,.posgrid{grid-template-columns:1fr}}
+@media(max-width:760px){#login{grid-template-columns:1fr}.hero{padding:36px 24px}.hero h1{font-size:36px}
+aside{position:static;width:100%}main{margin:0;padding:20px 16px}.nav{display:flex;flex-wrap:wrap}.nav button{width:auto}.userbox{margin-top:14px}
+.kpis,.cols3,.f2{grid-template-columns:1fr}.toolbar input,.toolbar select{width:100%}table{display:block;overflow-x:auto;white-space:nowrap}}
+@media print{aside,.top .btn,.toolbar{display:none}main{margin:0}}
+</style></head>
+<body>
+<section id="login">
+ <div class="hero"><div class="logo">Physio<span>Flow</span> Pro</div>
+  <h1>Every recovery,<br>beautifully on track.</h1>
+  <p>Appointments, therapists, treatment plans and POS billing for physiotherapy clinics — one calm screen, no monthly fee, works offline.</p>
+  <div class="pills"><span class="pill">Therapist schedules</span><span class="pill">Session plans &amp; progress</span><span class="pill">Part-payment POS</span><span class="pill">Reports &amp; CSV</span></div>
+ </div>
+ <div class="loginbox"><div class="lcard"><h2>Welcome back</h2><p class="sub">Sign in to your clinic workspace.</p>
+  <div class="demo"><b>Demo accounts</b><br>Admin — admin@physioflow.demo / admin123<br>Staff — staff@physioflow.demo / staff123</div>
+  <label>Email</label><input id="email" value="admin@physioflow.demo">
+  <label>Password</label><input id="pass" type="password" value="admin123">
+  <p id="err" style="color:var(--red);font-size:13px;margin-top:10px"></p>
+  <button class="btn" style="width:100%;margin-top:14px" onclick="doLogin()">Sign in</button>
+  <div class="rolebtns"><button class="ghost" onclick="quick('admin')">Demo as Admin</button><button class="ghost" onclick="quick('staff')">Demo as Staff</button></div>
+ </div></div>
+</section>
+
+<section id="app">
+ <aside><div class="logo">Physio<span>Flow</span></div><div class="clinic" id="clinicName">MoveWell Physiotherapy</div>
+  <nav class="nav" id="nav"></nav>
+  <div class="userbox"><b id="uName">Admin</b><br><span id="uRole">Administrator</span><br>
+  <button class="ghost" style="margin-top:10px;padding:7px 12px" onclick="logout()">Sign out</button></div>
+ </aside>
+ <main id="main"></main>
+</section>
+
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), money=n=>'$'+Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>new Date().toISOString().slice(0,10);
+const dOff=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const initials=n=>n.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
+let user=null, view='dashboard', cart=[], fDate=today(), fTher='all', q='';
+
+function seed(){return {
+ clinic:{name:'MoveWell Physiotherapy',phone:'+1 (555) 014-2200',address:'42 Recovery Lane, Austin, TX',currency:'USD'},
+ therapists:[
+  {id:'t1',name:'Dr. Sara Rahman',specialty:'Orthopaedic Rehab',room:'Room 1',color:'#6d28d9',load:92},
+  {id:'t2',name:'James Okafor, PT',specialty:'Sports Injury',room:'Gym Bay A',color:'#0d9488',load:78},
+  {id:'t3',name:'Dr. Lena Fischer',specialty:'Neuro & Balance',room:'Room 2',color:'#db2777',load:64},
+  {id:'t4',name:'Arif Chowdhury, PT',specialty:'Post-Surgical Rehab',room:'Room 3',color:'#2563eb',load:71}],
+ services:[
+  {id:'s1',name:'Initial Assessment',mins:60,price:85,cat:'Assessment'},
+  {id:'s2',name:'Manual Therapy Session',mins:45,price:65,cat:'Treatment'},
+  {id:'s3',name:'Sports Rehab Session',mins:60,price:75,cat:'Treatment'},
+  {id:'s4',name:'Dry Needling',mins:30,price:55,cat:'Treatment'},
+  {id:'s5',name:'Electrotherapy (TENS/US)',mins:30,price:45,cat:'Modality'},
+  {id:'s6',name:'Gait & Balance Training',mins:45,price:70,cat:'Neuro'},
+  {id:'s7',name:'Home Exercise Review',mins:30,price:40,cat:'Review'},
+  {id:'s8',name:'8-Session Rehab Package',mins:45,price:440,cat:'Package'}],
+ patients:[
+  {id:'p1',name:'Maya Thompson',phone:'+1 555 010 4412',age:34,condition:'Lower back pain (L4/L5)',notes:'Responds well to manual therapy. Avoid heavy deadlifts.',since:dOff(-42)},
+  {id:'p2',name:'Daniel Reed',phone:'+1 555 010 8820',age:27,condition:'ACL reconstruction — week 10',notes:'Cleared for light jogging. Strength test next visit.',since:dOff(-70)},
+  {id:'p3',name:'Fatima Noor',phone:'+1 555 010 1934',age:58,condition:'Frozen shoulder (right)',notes:'ROM improving: flexion 118°. Home pulley exercises daily.',since:dOff(-35)},
+  {id:'p4',name:'George Miller',phone:'+1 555 010 6671',age:71,condition:'Post-stroke balance training',notes:'Walks with cane. Daughter attends sessions.',since:dOff(-90)},
+  {id:'p5',name:'Priya Sharma',phone:'+1 555 010 3028',age:41,condition:'Neck pain / desk posture',notes:'Ergonomic setup corrected. Dry needling effective.',since:dOff(-21)},
+  {id:'p6',name:'Tom Alvarez',phone:'+1 555 010 7755',age:49,condition:'Rotator cuff tendinopathy',notes:'Eccentric loading program, pain 4/10 down from 7/10.',since:dOff(-28)},
+  {id:'p7',name:'Hannah Kim',phone:'+1 555 010 5290',age:23,condition:'Ankle sprain — return to sport',notes:'Hop test 88% symmetry. Target 95% before clearance.',since:dOff(-14)}],
+ plans:[
+  {id:'pl1',patientId:'p1',therapistId:'t1',title:'Back Pain Rehab — 8 sessions',total:8,done:5,price:440,status:'Active',goal:'Pain-free sitting 6 hrs; core strength +30%'},
+  {id:'pl2',patientId:'p2',therapistId:'t2',title:'ACL Return-to-Sport — 12 sessions',total:12,done:9,price:780,status:'Active',goal:'Hop symmetry ≥95%, return to football'},
+  {id:'pl3',patientId:'p3',therapistId:'t1',title:'Frozen Shoulder Mobility — 10 sessions',total:10,done:4,price:550,status:'Active',goal:'Full overhead reach, dress independently'},
+  {id:'pl4',patientId:'p4',therapistId:'t3',title:'Balance & Gait — 12 sessions',total:12,done:11,price:720,status:'Active',goal:'Walk 400m unaided, no falls 30 days'},
+  {id:'pl5',patientId:'p6',therapistId:'t4',title:'Shoulder Strength — 6 sessions',total:6,done:6,price:360,status:'Completed',goal:'Overhead press pain-free'}],
+ appts:[
+  {id:'a1',patientId:'p1',therapistId:'t1',service:'Manual Therapy Session',date:today(),time:'09:00',status:'Completed'},
+  {id:'a2',patientId:'p2',therapistId:'t2',service:'Sports Rehab Session',date:today(),time:'10:00',status:'In session'},
+  {id:'a3',patientId:'p3',therapistId:'t1',service:'Manual Therapy Session',date:today(),time:'11:30',status:'Checked in'},
+  {id:'a4',patientId:'p4',therapistId:'t3',service:'Gait & Balance Training',date:today(),time:'13:00',status:'Confirmed'},
+  {id:'a5',patientId:'p5',therapistId:'t4',service:'Dry Needling',date:today(),time:'14:30',status:'Confirmed'},
+  {id:'a6',patientId:'p7',therapistId:'t2',service:'Sports Rehab Session',date:today(),time:'16:00',status:'Confirmed'},
+  {id:'a7',patientId:'p6',therapistId:'t4',service:'Home Exercise Review',date:dOff(1),time:'09:30',status:'Confirmed'},
+  {id:'a8',patientId:'p1',therapistId:'t1',service:'Manual Therapy Session',date:dOff(2),time:'09:00',status:'Confirmed'}],
+ invoices:[
+  {id:'INV-1041',patientId:'p1',desc:'8-Session Rehab Package',total:440,paid:440,method:'Card',date:dOff(-20)},
+  {id:'INV-1042',patientId:'p2',desc:'ACL Return-to-Sport — 12 sessions',total:780,paid:500,method:'Card',date:dOff(-14)},
+  {id:'INV-1043',patientId:'p3',desc:'Frozen Shoulder Mobility — 10 sessions',total:550,paid:275,method:'Bank transfer',date:dOff(-9)},
+  {id:'INV-1044',patientId:'p5',desc:'Dry Needling + Assessment',total:140,paid:140,method:'Cash',date:dOff(-3)},
+  {id:'INV-1045',patientId:'p7',desc:'Sports Rehab Session',total:75,paid:0,method:'—',date:dOff(-1)},
+  {id:'INV-1046',patientId:'p4',desc:'Balance & Gait — 12 sessions',total:720,paid:720,method:'Card',date:today()}]
+}}
+let DB;
+try{DB=JSON.parse(localStorage.getItem('physioflow_v1'))||seed()}catch(e){DB=seed()}
+const save=()=>localStorage.setItem('physioflow_v1',JSON.stringify(DB));
+const pat=id=>DB.patients.find(p=>p.id===id)||{name:'—'}, ther=id=>DB.therapists.find(t=>t.id===id)||{name:'—',color:'#6d28d9',room:''};
+const invStatus=i=>i.paid>=i.total?'Paid':i.paid>0?'Partial':'Due';
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+function badge(s){const k={'Confirmed':'b-confirmed','Checked in':'b-checked','In session':'b-session','Completed':'b-completed','Cancelled':'b-cancelled','Paid':'b-paid','Partial':'b-partial','Due':'b-due','Active':'b-active'}[s]||'b-confirmed';return `<span class="badge ${k}">${esc(s)}</span>`}
+
+const NAV=[['dashboard','▦ Dashboard'],['appointments','◷ Appointments'],['patients','♡ Patients'],['therapists','✚ Therapists'],['plans','↗ Treatment Plans'],['billing','▤ Billing / POS'],['reports','▥ Reports'],['settings','⚙ Settings']];
+function quick(r){$('#email').value=r+'@physioflow.demo';$('#pass').value=r+'123';doLogin()}
+function doLogin(){
+ const e=$('#email').value.trim().toLowerCase(),p=$('#pass').value;
+ if(e==='admin@physioflow.demo'&&p==='admin123')user={name:'Clinic Admin',role:'Admin'};
+ else if(e==='staff@physioflow.demo'&&p==='staff123')user={name:'Front Desk Staff',role:'Staff'};
+ else{$('#err').textContent='Invalid demo login. Use admin123 or staff123.';return}
+ $('#login').style.display='none';$('#app').style.display='block';
+ $('#uName').textContent=user.name;$('#uRole').textContent=user.role==='Admin'?'Administrator — full access':'Staff — booking & billing';
+ $('#clinicName').textContent=DB.clinic.name;render();
+}
+function logout(){location.href=location.pathname}
+function go(v){if((v==='reports'||v==='settings')&&user.role!=='Admin'){toast('Admin only — sign in as Admin for '+v);return}view=v;q='';render()}
+function render(){
+ $('#nav').innerHTML=NAV.filter(([v])=>user.role==='Admin'||!['reports','settings'].includes(v))
+  .map(([v,l])=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${l}</button>`).join('');
+ ({dashboard:vDash,appointments:vAppts,patients:vPatients,therapists:vTher,plans:vPlans,billing:vBilling,reports:vReports,settings:vSettings}[view])();
+}
+const head=(t,s,btn='')=>`<div class="top"><div><h2>${t}</h2><p>${s}</p></div>${btn}</div>`;
+
+function vDash(){
+ const tod=DB.appts.filter(a=>a.date===today()), rev=DB.invoices.reduce((s,i)=>s+i.paid,0),
+  due=DB.invoices.reduce((s,i)=>s+(i.total-i.paid),0), active=DB.plans.filter(p=>p.status==='Active');
+ $('#main').innerHTML=head('Good day, '+esc(user.role),esc(DB.clinic.name)+' · '+new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),
+  `<button class="btn" onclick="apptForm()">+ New appointment</button>`)+`
+ <div class="grid kpis">
+  <div class="card kpi"><small>Today's sessions</small><b>${tod.length}</b><span>${tod.filter(a=>a.status==='Completed').length} completed · ${tod.filter(a=>a.status==='Confirmed').length} upcoming</span></div>
+  <div class="card kpi"><small>Active treatment plans</small><b>${active.length}</b><span>${active.reduce((s,p)=>s+(p.total-p.done),0)} sessions remaining</span></div>
+  <div class="card kpi"><small>Collected revenue</small><b>${money(rev)}</b><span>across ${DB.invoices.length} invoices</span></div>
+  <div class="card kpi"><small>Balance due</small><b style="color:var(--red)">${money(due)}</b><span>${DB.invoices.filter(i=>invStatus(i)!=='Paid').length} open invoices</span></div>
+ </div>
+ <div class="grid cols2" style="margin-top:16px">
+  <div class="card"><h3 style="margin-bottom:8px">Today's schedule</h3><table><tr><th>Time</th><th>Patient</th><th>Therapist</th><th>Session</th><th>Status</th></tr>
+  ${tod.sort((a,b)=>a.time.localeCompare(b.time)).map(a=>`<tr><td><b>${a.time}</b></td><td>${esc(pat(a.patientId).name)}</td><td>${esc(ther(a.therapistId).name)}</td><td>${esc(a.service)}</td><td>${badge(a.status)}</td></tr>`).join('')||'<tr><td colspan=5 class=mut>No sessions today.</td></tr>'}</table></div>
+  <div class="card"><h3 style="margin-bottom:14px">Plan progress</h3>
+  ${active.map(p=>`<div style="margin-bottom:16px"><div class="row"><b class="grow">${esc(pat(p.patientId).name)}</b><span class="mut">${p.done}/${p.total} sessions</span></div>
+   <div class="bar"><i style="width:${Math.round(p.done/p.total*100)}%"></i></div><div class="mut">${esc(p.title)}</div></div>`).join('')}
+  <button class="ghost" style="width:100%" onclick="go('plans')">Open treatment plans →</button></div>
+ </div>`;
+}
+
+function vAppts(){
+ let list=DB.appts.filter(a=>(!fDate||a.date===fDate)&&(fTher==='all'||a.therapistId===fTher)&&
+  (pat(a.patientId).name+a.service).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ const next={'Confirmed':'Checked in','Checked in':'In session','In session':'Completed'};
+ $('#main').innerHTML=head('Appointments','Book, check in and run the day — therapist by therapist.',
+  `<button class="btn" onclick="apptForm()">+ New appointment</button>`)+`
+ <div class="toolbar"><input type="date" value="${fDate}" onchange="fDate=this.value;render()">
+ <select onchange="fTher=this.value;render()"><option value="all">All therapists</option>
+ ${DB.therapists.map(t=>`<option value="${t.id}" ${fTher===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
+ <input placeholder="Search patient or session…" value="${esc(q)}" oninput="q=this.value;render();this.focus();this.setSelectionRange(99,99)">
+ <button class="ghost" onclick="fDate='';render()">Show all dates</button></div>
+ <div class="card"><table><tr><th>Date / Time</th><th>Patient</th><th>Therapist</th><th>Session</th><th>Status</th><th></th></tr>
+ ${list.map(a=>`<tr><td><b>${a.date}</b><br><span class="mut">${a.time} · ${esc(ther(a.therapistId).room)}</span></td>
+  <td><div class="row"><span class="av" style="background:${ther(a.therapistId).color}">${initials(pat(a.patientId).name)}</span><div><b>${esc(pat(a.patientId).name)}</b><br><span class="mut">${esc(pat(a.patientId).condition)}</span></div></div></td>
+  <td>${esc(ther(a.therapistId).name)}<br><span class="mut">${esc(ther(a.therapistId).specialty)}</span></td><td>${esc(a.service)}</td><td>${badge(a.status)}</td>
+  <td class="right">${next[a.status]?`<button class="btn mint" style="padding:7px 12px" onclick="setStatus('${a.id}','${next[a.status]}')">${next[a.status]} →</button>`:''}
+  ${a.status!=='Cancelled'&&a.status!=='Completed'?`<button class="ghost" style="padding:7px 12px" onclick="setStatus('${a.id}','Cancelled')">Cancel</button>`:''}</td></tr>`).join('')||'<tr><td colspan=6 class=mut>No appointments match.</td></tr>'}
+ </table></div>`;
+}
+function setStatus(id,s){const a=DB.appts.find(x=>x.id===id);a.status=s;save();toast('Appointment '+s.toLowerCase());render()}
+
+function vPatients(){
+ const list=DB.patients.filter(p=>(p.name+p.condition).toLowerCase().includes(q.toLowerCase()));
+ $('#main').innerHTML=head('Patients','Conditions, clinical notes, plans and lifetime spend in one record.',
+  `<button class="btn" onclick="patientForm()">+ Add patient</button>`)+`
+ <div class="toolbar"><input style="min-width:280px" placeholder="Search name or condition…" value="${esc(q)}" oninput="q=this.value;render();this.focus();this.setSelectionRange(99,99)"></div>
+ <div class="grid cols3">${list.map(p=>{const pl=DB.plans.find(x=>x.patientId===p.id&&x.status==='Active');
+  const spend=DB.invoices.filter(i=>i.patientId===p.id).reduce((s,i)=>s+i.paid,0);
+  return `<div class="card"><div class="row"><span class="av" style="background:var(--vio)">${initials(p.name)}</span>
+   <div class="grow"><b>${esc(p.name)}</b><div class="mut">${p.age} yrs · ${esc(p.phone)}</div></div></div>
+   <p style="margin:14px 0 6px"><b>${esc(p.condition)}</b></p><p class="mut">${esc(p.notes)}</p>
+   ${pl?`<div class="bar"><i style="width:${Math.round(pl.done/pl.total*100)}%"></i></div><div class="mut">${esc(pl.title)} — ${pl.done}/${pl.total} sessions</div>`:'<div class="mut" style="margin-top:10px">No active plan</div>'}
+   <div class="row" style="margin-top:14px"><span class="mut grow">Paid to date <b style="color:#17141f">${money(spend)}</b></span>
+   <button class="ghost" style="padding:7px 12px" onclick="apptForm('${p.id}')">Book</button>
+   <button class="ghost" style="padding:7px 12px" onclick="patientForm('${p.id}')">Edit</button></div></div>`}).join('')||'<div class="card mut">No patients found.</div>'}</div>`;
+}
+
+function vTher(){
+ $('#main').innerHTML=head('Therapists','Specialties, rooms and today\'s load for every clinician.',
+  user.role==='Admin'?`<button class="btn" onclick="therForm()">+ Add therapist</button>`:'')+`
+ <div class="grid cols3">${DB.therapists.map(t=>{const tod=DB.appts.filter(a=>a.therapistId===t.id&&a.date===today());
+  const plans=DB.plans.filter(p=>p.therapistId===t.id&&p.status==='Active').length;
+  return `<div class="card"><div class="row"><span class="av" style="background:${t.color};width:52px;height:52px;font-size:17px">${initials(t.name.replace('Dr. ',''))}</span>
+  <div><b style="font-size:17px">${esc(t.name)}</b><div class="mut">${esc(t.specialty)} · ${esc(t.room)}</div></div></div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:18px;text-align:center">
+   <div><b style="font-size:24px">${tod.length}</b><div class="mut">sessions today</div></div>
+   <div><b style="font-size:24px">${plans}</b><div class="mut">active plans</div></div></div>
+  <label>Weekly utilisation</label><div class="bar"><i style="width:${t.load}%"></i></div><div class="mut">${t.load}% booked this week</div>
+  <button class="ghost" style="width:100%;margin-top:14px" onclick="fTher='${t.id}';fDate=today();go('appointments')">View today's schedule</button></div>`}).join('')}</div>
+ <div class="card" style="margin-top:16px"><h3 style="margin-bottom:8px">Services &amp; price list</h3>
+ <table><tr><th>Service</th><th>Category</th><th>Duration</th><th class="right">Price</th></tr>
+ ${DB.services.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.cat)}</td><td>${s.mins} min</td><td class="right"><b>${money(s.price)}</b></td></tr>`).join('')}</table></div>`;
+}
+
+function vPlans(){
+ $('#main').innerHTML=head('Treatment Plans','Session packages with goals and progress — tick off each visit.',
+  `<button class="btn" onclick="planForm()">+ New plan</button>`)+`
+ <div class="grid cols2" style="grid-template-columns:1fr 1fr">${DB.plans.map(p=>`
+  <div class="card"><div class="row"><span class="av" style="background:${ther(p.therapistId).color}">${initials(pat(p.patientId).name)}</span>
+   <div class="grow"><b>${esc(pat(p.patientId).name)}</b><div class="mut">${esc(p.title)} · ${esc(ther(p.therapistId).name)}</div></div>${badge(p.status)}</div>
+   <div class="row" style="margin-top:16px"><span class="mut grow">Progress</span><b>${p.done} / ${p.total} sessions (${Math.round(p.done/p.total*100)}%)</b></div>
+   <div class="bar"><i style="width:${Math.round(p.done/p.total*100)}%"></i></div>
+   <p class="mut"><b style="color:#17141f">Goal:</b> ${esc(p.goal)}</p>
+   <div class="row" style="margin-top:14px"><span class="mut grow">Package ${money(p.price)}</span>
+   ${p.status==='Active'?`<button class="btn mint" style="padding:8px 14px" onclick="tickPlan('${p.id}')">✓ Complete a session</button>`:''}
+   <button class="ghost" style="padding:8px 14px" onclick="planForm('${p.id}')">Edit</button></div></div>`).join('')}</div>`;
+}
+function tickPlan(id){const p=DB.plans.find(x=>x.id===id);if(p.done<p.total)p.done++;if(p.done>=p.total)p.status='Completed';save();toast(p.done>=p.total?'Plan completed — well done, '+pat(p.patientId).name+'!':'Session recorded: '+p.done+'/'+p.total);render()}
+
+function vBilling(){
+ const total=cart.reduce((s,c)=>s+c.price*c.qty,0);
+ $('#main').innerHTML=head('Billing / POS','Tap a service, take full or part payment, print the receipt.')+`
+ <div class="posgrid"><div>
+  <div class="svc">${DB.services.map(s=>`<button onclick="addCart('${s.id}')"><b>${esc(s.name)}</b><span>${s.cat} · ${s.mins} min</span><span class="pr">${money(s.price)}</span></button>`).join('')}</div>
+  <div class="card" style="margin-top:16px"><h3 style="margin-bottom:8px">Invoices</h3>
+  <table><tr><th>Invoice</th><th>Patient</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th></th></tr>
+  ${[...DB.invoices].reverse().map(i=>`<tr><td><b>${i.id}</b><br><span class="mut">${i.date} · ${esc(i.method)}</span></td>
+   <td>${esc(pat(i.patientId).name)}<br><span class="mut">${esc(i.desc)}</span></td><td>${money(i.total)}</td><td>${money(i.paid)}</td>
+   <td><b style="color:${i.total-i.paid>0?'var(--red)':'var(--green)'}">${money(i.total-i.paid)}</b></td><td>${badge(invStatus(i))}</td>
+   <td class="right">${i.total-i.paid>0?`<button class="btn mint" style="padding:7px 12px" onclick="collectForm('${i.id}')">Collect</button>`:''}
+   <button class="ghost" style="padding:7px 12px" onclick="receipt('${i.id}')">Receipt</button></td></tr>`).join('')}</table></div>
+ </div>
+ <div class="card"><h3>New invoice</h3>
+  <label>Patient</label><select id="posPat">${DB.patients.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>
+  <div style="margin-top:14px">${cart.length?cart.map((c,ix)=>`<div class="total"><span>${esc(c.name)} × ${c.qty}
+   <a href="#" onclick="cart.splice(${ix},1);render();return false" style="color:var(--red);text-decoration:none"> ✕</a></span><b>${money(c.price*c.qty)}</b></div>`).join('')
+   :'<p class="mut">No items yet — tap a service on the left.</p>'}</div>
+  <label>Discount ($)</label><input id="posDisc" type="number" value="0" min="0" oninput="updDue()">
+  <label>Amount paid now ($) — part-payment allowed</label><input id="posPaid" type="number" value="${total}" min="0" oninput="updDue()">
+  <label>Payment method</label><select id="posMethod"><option>Card</option><option>Cash</option><option>Bank transfer</option><option>Wallet</option></select>
+  <div class="total"><span>Subtotal</span><b id="posSub">${money(total)}</b></div>
+  <div class="total big"><span>Balance due</span><span id="posDue" style="color:var(--red)">${money(0)}</span></div>
+  <button class="btn" style="width:100%;margin-top:14px" onclick="checkout()">Create invoice &amp; take payment</button>
+  <p class="mut" style="margin-top:10px">Pay less than the total and the balance stays tracked as due — collect it any time from the invoice list.</p>
+ </div></div>`;
+}
+function addCart(id){const s=DB.services.find(x=>x.id===id),c=cart.find(x=>x.id===id);c?c.qty++:cart.push({...s,qty:1});render()}
+function updDue(){const sub=cart.reduce((s,c)=>s+c.price*c.qty,0),disc=+($('#posDisc').value||0),paid=+($('#posPaid').value||0);
+ $('#posSub').textContent=money(Math.max(0,sub-disc));$('#posDue').textContent=money(Math.max(0,sub-disc-paid))}
+function checkout(){
+ if(!cart.length){toast('Add at least one service first');return}
+ const sub=cart.reduce((s,c)=>s+c.price*c.qty,0),disc=+($('#posDisc').value||0),total=Math.max(0,sub-disc),
+  paid=Math.min(total,+($('#posPaid').value||0));
+ const inv={id:'INV-'+(1047+DB.invoices.length-6),patientId:$('#posPat').value,
+  desc:cart.map(c=>c.name+(c.qty>1?' ×'+c.qty:'')).join(', '),total,paid,method:$('#posMethod').value,date:today()};
+ DB.invoices.push(inv);cart=[];save();render();receipt(inv.id);toast('Invoice '+inv.id+' created');
+}
+function collectForm(id){const i=DB.invoices.find(x=>x.id===id);
+ openModal(`<h3>Collect payment</h3><p class="sub">${i.id} · ${esc(pat(i.patientId).name)} · balance ${money(i.total-i.paid)}</p>
+ <label>Amount ($)</label><input id="colAmt" type="number" value="${i.total-i.paid}" min="0" max="${i.total-i.paid}">
+ <label>Method</label><select id="colMethod"><option>Card</option><option>Cash</option><option>Bank transfer</option><option>Wallet</option></select>
+ <div class="row" style="margin-top:18px"><button class="btn grow" onclick="collect('${id}')">Record payment</button>
+ <button class="ghost" onclick="closeModal()">Cancel</button></div>`)}
+function collect(id){const i=DB.invoices.find(x=>x.id===id);i.paid=Math.min(i.total,i.paid+(+$('#colAmt').value||0));i.method=$('#colMethod').value;save();closeModal();toast('Payment recorded — '+invStatus(i));render()}
+function receipt(id){const i=DB.invoices.find(x=>x.id===id);
+ openModal(`<div style="text-align:center"><div class="logo" style="color:var(--ink)">Physio<span style="color:var(--vio)">Flow</span></div>
+ <p class="mut">${esc(DB.clinic.name)}<br>${esc(DB.clinic.address)} · ${esc(DB.clinic.phone)}</p></div>
+ <hr style="border:0;border-top:1px dashed var(--line);margin:18px 0">
+ <div class="total"><span>Invoice</span><b>${i.id}</b></div><div class="total"><span>Date</span><b>${i.date}</b></div>
+ <div class="total"><span>Patient</span><b>${esc(pat(i.patientId).name)}</b></div>
+ <div class="total"><span>Items</span><b style="text-align:right;max-width:60%">${esc(i.desc)}</b></div>
+ <div class="total"><span>Method</span><b>${esc(i.method)}</b></div>
+ <div class="total big"><span>Total</span><span>${money(i.total)}</span></div>
+ <div class="total"><span>Paid</span><b style="color:var(--green)">${money(i.paid)}</b></div>
+ <div class="total"><span>Balance due</span><b style="color:${i.total-i.paid>0?'var(--red)':'var(--green)'}">${money(i.total-i.paid)}</b></div>
+ <div class="row" style="margin-top:18px"><button class="btn grow" onclick="window.print()">Print receipt</button>
+ <button class="ghost" onclick="closeModal()">Close</button></div>`)}
+
+function vReports(){
+ const rev=DB.invoices.reduce((s,i)=>s+i.paid,0),billed=DB.invoices.reduce((s,i)=>s+i.total,0),due=billed-rev;
+ const days=[...Array(7)].map((_,ix)=>{const d=dOff(ix-6);return{d,label:new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'short'}),
+  v:DB.invoices.filter(i=>i.date===d).reduce((s,i)=>s+i.paid,0)}});
+ const max=Math.max(...days.map(d=>d.v),1);
+ $('#main').innerHTML=head('Reports','Revenue, collection rate and therapist performance.',
+  `<div class="row"><button class="ghost" onclick="exportCSV('invoices')">⬇ Invoices CSV</button>
+   <button class="ghost" onclick="exportCSV('appointments')">⬇ Appointments CSV</button>
+   <button class="btn" onclick="exportCSV('patients')">⬇ Patients CSV</button></div>`)+`
+ <div class="grid kpis">
+  <div class="card kpi"><small>Total billed</small><b>${money(billed)}</b><span>${DB.invoices.length} invoices</span></div>
+  <div class="card kpi"><small>Collected</small><b style="color:var(--green)">${money(rev)}</b><span>${billed?Math.round(rev/billed*100):0}% collection rate</span></div>
+  <div class="card kpi"><small>Outstanding</small><b style="color:var(--red)">${money(due)}</b><span>part-payments &amp; dues</span></div>
+  <div class="card kpi"><small>Sessions completed</small><b>${DB.plans.reduce((s,p)=>s+p.done,0)}</b><span>across all treatment plans</span></div>
+ </div>
+ <div class="grid cols2" style="margin-top:16px">
+  <div class="card"><h3>Collected — last 7 days</h3><div class="chart">
+   ${days.map(d=>`<div class="col"><b>${d.v?money(d.v):''}</b><i style="height:${Math.max(6,d.v/max*120)}px"></i><small>${d.label}</small></div>`).join('')}</div></div>
+  <div class="card"><h3 style="margin-bottom:8px">Therapist performance</h3>
+   <table><tr><th>Therapist</th><th>Active plans</th><th>Sessions done</th><th class="right">Plan value</th></tr>
+   ${DB.therapists.map(t=>{const pl=DB.plans.filter(p=>p.therapistId===t.id);return `<tr><td><b>${esc(t.name)}</b><br><span class="mut">${esc(t.specialty)}</span></td>
+    <td>${pl.filter(p=>p.status==='Active').length}</td><td>${pl.reduce((s,p)=>s+p.done,0)}</td>
+    <td class="right"><b>${money(pl.reduce((s,p)=>s+p.price,0))}</b></td></tr>`}).join('')}</table></div>
+ </div>`;
+}
+function exportCSV(kind){
+ let rows=[];
+ if(kind==='invoices')rows=[['Invoice','Date','Patient','Items','Total','Paid','Balance','Status','Method'],
+  ...DB.invoices.map(i=>[i.id,i.date,pat(i.patientId).name,i.desc,i.total,i.paid,i.total-i.paid,invStatus(i),i.method])];
+ if(kind==='appointments')rows=[['Date','Time','Patient','Therapist','Session','Status'],
+  ...DB.appts.map(a=>[a.date,a.time,pat(a.patientId).name,ther(a.therapistId).name,a.service,a.status])];
+ if(kind==='patients')rows=[['Name','Phone','Age','Condition','Notes','Since'],
+  ...DB.patients.map(p=>[p.name,p.phone,p.age,p.condition,p.notes,p.since])];
+ const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ a.download='physioflow-'+kind+'.csv';a.click();toast(kind+' CSV exported');
+}
+
+function vSettings(){
+ $('#main').innerHTML=head('Settings','Clinic details, demo accounts and data control.')+`
+ <div class="grid cols2"><div class="card"><h3>Clinic profile</h3>
+  <label>Clinic name</label><input id="setName" value="${esc(DB.clinic.name)}">
+  <label>Phone</label><input id="setPhone" value="${esc(DB.clinic.phone)}">
+  <label>Address</label><input id="setAddr" value="${esc(DB.clinic.address)}">
+  <button class="btn" style="margin-top:18px" onclick="saveSettings()">Save settings</button></div>
+ <div class="card"><h3>Accounts &amp; data</h3>
+  <table><tr><th>User</th><th>Role</th><th>Access</th></tr>
+  <tr><td>admin@physioflow.demo</td><td>${badge('Active')} Admin</td><td>Everything incl. reports</td></tr>
+  <tr><td>staff@physioflow.demo</td><td>${badge('Confirmed')} Staff</td><td>Booking &amp; billing only</td></tr></table>
+  <p class="mut" style="margin:16px 0">Data lives in this browser (localStorage) and works offline. Export CSV from Reports for backup.</p>
+  <button class="ghost" onclick="if(confirm('Reset all data to demo seed?')){DB=seed();save();render();toast('Demo data restored')}">Reset demo data</button>
+ </div></div>`;
+}
+function saveSettings(){DB.clinic={...DB.clinic,name:$('#setName').value,phone:$('#setPhone').value,address:$('#setAddr').value};
+ save();$('#clinicName').textContent=DB.clinic.name;toast('Settings saved')}
+
+/* Forms */
+function openModal(h){$('#mbox').innerHTML=h;$('#modal').classList.add('open')}
+function closeModal(){$('#modal').classList.remove('open')}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+const opt=(list,sel)=>list.map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(x.name)}</option>`).join('');
+function apptForm(pid){
+ openModal(`<h3>New appointment</h3><p class="sub">Book a session with any therapist.</p>
+ <label>Patient</label><select id="fPat">${opt(DB.patients,pid)}</select>
+ <div class="f2"><div><label>Therapist</label><select id="fTher">${opt(DB.therapists)}</select></div>
+ <div><label>Session</label><select id="fSvc">${DB.services.map(s=>`<option>${esc(s.name)}</option>`).join('')}</select></div>
+ <div><label>Date</label><input id="fDate" type="date" value="${today()}"></div>
+ <div><label>Time</label><input id="fTime" type="time" value="10:00"></div></div>
+ <div class="row" style="margin-top:20px"><button class="btn grow" onclick="saveAppt()">Book appointment</button>
+ <button class="ghost" onclick="closeModal()">Cancel</button></div>`)}
+function saveAppt(){DB.appts.push({id:'a'+Date.now(),patientId:$('#fPat').value,therapistId:$('#fTher').value,
+ service:$('#fSvc').value,date:$('#fDate').value,time:$('#fTime').value,status:'Confirmed'});
+ save();closeModal();fDate=$('#fDate')?.value||today();toast('Appointment booked');go('appointments')}
+function patientForm(id){const p=DB.patients.find(x=>x.id===id)||{name:'',phone:'',age:'',condition:'',notes:''};
+ openModal(`<h3>${id?'Edit':'Add'} patient</h3><p class="sub">Clinical record for the front desk and therapists.</p>
+ <label>Full name</label><input id="fName" value="${esc(p.name)}">
+ <div class="f2"><div><label>Phone</label><input id="fPhone" value="${esc(p.phone)}"></div>
+ <div><label>Age</label><input id="fAge" type="number" value="${p.age}"></div></div>
+ <label>Condition / diagnosis</label><input id="fCond" value="${esc(p.condition)}">
+ <label>Clinical notes</label><textarea id="fNotes" rows="3">${esc(p.notes)}</textarea>
+ <div class="row" style="margin-top:20px"><button class="btn grow" onclick="savePatient('${id||''}')">Save patient</button>
+ <button class="ghost" onclick="closeModal()">Cancel</button></div>`)}
+function savePatient(id){const d={name:$('#fName').value.trim(),phone:$('#fPhone').value,age:+$('#fAge').value||'',
+ condition:$('#fCond').value,notes:$('#fNotes').value};
+ if(!d.name){toast('Name is required');return}
+ if(id)Object.assign(DB.patients.find(x=>x.id===id),d);else DB.patients.push({id:'p'+Date.now(),since:today(),...d});
+ save();closeModal();toast('Patient saved');render()}
+function therForm(){
+ openModal(`<h3>Add therapist</h3><p class="sub">They appear instantly in booking and reports.</p>
+ <label>Name</label><input id="fName" placeholder="Dr. Jane Smith, PT">
+ <div class="f2"><div><label>Specialty</label><input id="fSpec" placeholder="Sports Injury"></div>
+ <div><label>Room</label><input id="fRoom" placeholder="Room 4"></div></div>
+ <div class="row" style="margin-top:20px"><button class="btn grow" onclick="saveTher()">Add therapist</button>
+ <button class="ghost" onclick="closeModal()">Cancel</button></div>`)}
+function saveTher(){const n=$('#fName').value.trim();if(!n){toast('Name is required');return}
+ DB.therapists.push({id:'t'+Date.now(),name:n,specialty:$('#fSpec').value||'Physiotherapy',
+ room:$('#fRoom').value||'Room 1',color:'#6d28d9',load:0});save();closeModal();toast('Therapist added');render()}
+function planForm(id){const p=DB.plans.find(x=>x.id===id)||{title:'',total:8,done:0,price:440,goal:'',status:'Active'};
+ openModal(`<h3>${id?'Edit':'New'} treatment plan</h3><p class="sub">A session package with a clear recovery goal.</p>
+ <div class="f2"><div><label>Patient</label><select id="fPat">${opt(DB.patients,p.patientId)}</select></div>
+ <div><label>Therapist</label><select id="fTher">${opt(DB.therapists,p.therapistId)}</select></div></div>
+ <label>Plan title</label><input id="fTitle" value="${esc(p.title)}" placeholder="Back Pain Rehab — 8 sessions">
+ <div class="f2"><div><label>Total sessions</label><input id="fTotal" type="number" value="${p.total}"></div>
+ <div><label>Sessions done</label><input id="fDone" type="number" value="${p.done}"></div>
+ <div><label>Package price ($)</label><input id="fPrice" type="number" value="${p.price}"></div>
+ <div><label>Status</label><select id="fStatus"><option ${p.status==='Active'?'selected':''}>Active</option><option ${p.status==='Completed'?'selected':''}>Completed</option></select></div></div>
+ <label>Recovery goal</label><input id="fGoal" value="${esc(p.goal)}">
+ <div class="row" style="margin-top:20px"><button class="btn grow" onclick="savePlan('${id||''}')">Save plan</button>
+ <button class="ghost" onclick="closeModal()">Cancel</button></div>`)}
+function savePlan(id){const d={patientId:$('#fPat').value,therapistId:$('#fTher').value,title:$('#fTitle').value||'Treatment plan',
+ total:Math.max(1,+$('#fTotal').value||8),done:Math.max(0,+$('#fDone').value||0),price:+$('#fPrice').value||0,
+ status:$('#fStatus').value,goal:$('#fGoal').value};
+ if(id)Object.assign(DB.plans.find(x=>x.id===id),d);else DB.plans.push({id:'pl'+Date.now(),...d});
+ save();closeModal();toast('Treatment plan saved');render()}
+
+/* Demo deep-link for screenshots / marketplace preview: ?demo=admin&view=billing */
+(function(){const u=new URLSearchParams(location.search);
+ if(u.get('demo')){quick(u.get('demo')==='staff'?'staff':'admin');
+  const v=u.get('view');if(v&&NAV.some(n=>n[0]===v))go(v)}})();
+</script></body></html>

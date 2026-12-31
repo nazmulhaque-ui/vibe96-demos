@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PawFlow Pro — Pet Grooming Booking & POS</title>
+<meta name="description" content="Appointments, groomers, pets, packages, POS billing, reminders and reports for pet grooming salons. Single file, works offline.">
+<style>
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+:root{--coral:#e85d3f;--coral2:#f59e0b;--plum:#2b1b3d;--bg:#fdf6f0;--card:#fff;--mut:#7a6a7f;--line:#f0e2d8;--green:#16a34a;--red:#dc2626;--blue:#2563eb}
+body{background:var(--bg);color:#241430}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px}
+.btn{background:linear-gradient(135deg,var(--coral),#f07b4f);color:#fff}.btn:hover{filter:brightness(.95)}
+.ghost{background:#fff1e8;color:var(--plum)}.small{padding:6px 11px;font-size:12px;border-radius:8px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px}
+label{font-size:11px;font-weight:800;color:var(--mut);display:block;margin:11px 0 5px;text-transform:uppercase;letter-spacing:.05em}
+#login{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr}
+.hero{background:radial-gradient(600px 400px at 85% 15%,rgba(245,158,11,.45),transparent),linear-gradient(150deg,#2b1b3d,#7c2d4e 60%,#e85d3f);color:#fff;padding:64px;display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-size:52px;line-height:1.05;margin:18px 0}.hero p{font-size:18px;opacity:.92;max-width:520px;line-height:1.6}
+.logo{font-size:27px;font-weight:900;display:flex;align-items:center;gap:10px}.logo span{color:#fbbf24}
+.paw{width:34px;height:34px;background:#fff;border-radius:11px;display:inline-flex;align-items:center;justify-content:center}
+.pills{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}.pill{background:rgba(255,255,255,.16);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600}
+.loginbox{display:flex;align-items:center;justify-content:center;padding:40px}
+.lcard{background:#fff;border-radius:20px;padding:36px;width:100%;max-width:420px;box-shadow:0 20px 50px rgba(43,27,61,.14)}
+.lcard h2{font-size:26px;margin-bottom:6px}.sub{color:var(--mut);font-size:14px}
+.demo{background:#fff7ed;border:1px dashed var(--coral2);border-radius:12px;padding:12px 14px;font-size:13px;margin:16px 0;line-height:1.7}
+.rolebtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#app{display:none;min-height:100vh}
+aside{position:fixed;inset:0 auto 0 0;width:244px;background:var(--plum);color:#fff;padding:24px 16px;display:flex;flex-direction:column;overflow:auto}
+aside .logo{padding:0 6px 20px;font-size:23px}
+.nav button{display:flex;width:100%;gap:10px;background:none;color:#d8c9e3;text-align:left;padding:11px 12px;margin:2px 0;font-size:14px;align-items:center}
+.nav button.on,.nav button:hover{background:rgba(232,93,63,.25);color:#fff}
+.nav .bdg{margin-left:auto;background:var(--coral);color:#fff;border-radius:99px;padding:1px 8px;font-size:11px}
+.userbox{margin-top:auto;background:rgba(255,255,255,.08);border-radius:14px;padding:14px;font-size:13px;line-height:1.6}
+main{margin-left:244px;padding:28px 34px;max-width:1420px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:16px;flex-wrap:wrap}
+.top h2{font-size:28px}.top p{color:var(--mut);font-size:14px;margin-top:3px}
+.grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h3{font-size:16px;margin-bottom:12px}
+.kpi b{font-size:30px;display:block;margin:6px 0}.kpi span{color:var(--mut);font-size:13px;font-weight:700}
+.kpi small{color:var(--green);font-weight:700}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.t-green{background:#dcfce7;color:#166534}.t-amber{background:#fef3c7;color:#92400e}.t-red{background:#fee2e2;color:#991b1b}.t-blue{background:#dbeafe;color:#1e40af}.t-grey{background:#ede9f2;color:#5b4a6b}.t-coral{background:#ffe4d6;color:#9a3412}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:10px 8px;border-bottom:1px solid var(--line)}
+td{padding:12px 8px;border-bottom:1px solid #faf0e8;vertical-align:middle}
+.two{grid-template-columns:1.65fr 1fr}.three{grid-template-columns:repeat(3,1fr)}
+.bar{height:10px;background:#f3e7dc;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--coral),var(--coral2))}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #faf0e8;font-size:14px}
+.modal{display:none;position:fixed;inset:0;background:rgba(43,27,61,.55);align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal.open{display:flex}.mbox{background:#fff;border-radius:18px;padding:26px;width:100%;max-width:580px;max-height:92vh;overflow:auto}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--plum);color:#fff;padding:14px 18px;border-radius:12px;display:none;z-index:99;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.search{max-width:340px}
+.av{width:38px;height:38px;border-radius:50%;background:#ffe4d6;color:#9a3412;display:inline-flex;align-items:center;justify-content:center;font-weight:900;margin-right:10px;flex:none}
+.petav{background:#ede9fe;color:#5b21b6}
+.flex{display:flex;align-items:center;gap:8px}.mut{color:var(--mut);font-size:13px}
+.svc{transition:.15s}.svc:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(43,27,61,.1)}
+.svc .price{font-size:28px;font-weight:900;color:var(--coral)}
+.check{width:auto;accent-color:var(--coral);transform:scale(1.25)}
+@media(max-width:900px){#login{grid-template-columns:1fr}.hero{padding:36px}.hero h1{font-size:36px}aside{position:static;width:auto}main{margin:0;padding:20px}.kpis,.two,.three{grid-template-columns:1fr}.f2{grid-template-columns:1fr}table{display:block;overflow-x:auto}}
+@media print{aside,.top .btn,.no-print{display:none}main{margin:0}}
+</style></head><body>
+
+<section id="login">
+ <div class="hero"><div class="logo"><span class="paw"><svg width="22" height="22" viewBox="0 0 24 24" fill="#e85d3f"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><circle cx="5" cy="10.5" r="2.1"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="7" r="2.2"/><circle cx="19" cy="10.5" r="2.1"/></svg></span>Paw<span>Flow</span> Pro</div>
+  <h1>Every wagging tail, perfectly on schedule.</h1>
+  <p>Appointments, groomers, pet profiles, service packages, POS billing and pickup reminders — built for grooming salons that still run on notebooks and phone calls.</p>
+  <div class="pills"><span class="pill">Groomer-wise booking</span><span class="pill">Pet &amp; owner profiles</span><span class="pill">Packages</span><span class="pill">POS + dues</span><span class="pill">Works offline</span><span class="pill">No monthly fee</span></div>
+ </div>
+ <div class="loginbox"><div class="lcard"><h2>Welcome back</h2><p class="sub">Sign in to Happy Paws Grooming Studio</p>
+  <div class="demo"><b>Demo accounts</b><br>Admin — admin@pawflow.demo / admin123<br>Staff — staff@pawflow.demo / staff123</div>
+  <label>Email</label><input id="lemail" value="admin@pawflow.demo">
+  <label>Password</label><input id="lpass" type="password" value="admin123">
+  <button class="btn" style="width:100%;margin-top:18px" onclick="doLogin()">Sign in</button>
+  <div class="rolebtns"><button class="ghost" onclick="fill('admin')">Use Admin demo</button><button class="ghost" onclick="fill('staff')">Use Staff demo</button></div>
+  <p class="sub" style="margin-top:16px;text-align:center">Free Lite: 1 groomer · Pro $79: unlimited, one-time</p>
+ </div></div>
+</section>
+
+<section id="app">
+<aside><div class="logo"><span class="paw"><svg width="20" height="20" viewBox="0 0 24 24" fill="#e85d3f"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><circle cx="5" cy="10.5" r="2.1"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="7" r="2.2"/><circle cx="19" cy="10.5" r="2.1"/></svg></span>Paw<span>Flow</span></div><nav class="nav" id="nav"></nav>
+ <div class="userbox"><b id="uname"></b><br><span id="urole"></span><br><button class="ghost" style="margin-top:10px;width:100%" onclick="logout()">Sign out</button></div>
+</aside>
+<main><div class="top"><div><h2 id="ptitle"></h2><p id="psub"></p></div><div id="pactions"></div></div><div id="view"></div></main>
+</section>
+
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'$'+Number(n||0).toLocaleString(undefined,{maximumFractionDigits:0});
+const today=(off=0)=>{const d=new Date();d.setDate(d.getDate()+off);return d.toISOString().slice(0,10)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let user=null,page='dashboard',q='';
+const seed={
+ salon:{name:'Happy Paws Grooming Studio',phone:'+1 555 014 7788',address:'48 Maple Street',currency:'$'},
+ groomers:[
+  {id:1,name:'Maya Chen',spec:'Senior Groomer · Dogs',station:'Station 1',rating:4.9,jobs:312},
+  {id:2,name:'Diego Alvarez',spec:'Breed Cuts & Styling',station:'Station 2',rating:4.8,jobs:264},
+  {id:3,name:'Priya Nair',spec:'Cats & Small Pets',station:'Station 3',rating:5.0,jobs:198},
+  {id:4,name:'Tom Becker',spec:'Bathing & De-shedding',station:'Station 4',rating:4.7,jobs:176}],
+ services:[
+  {id:1,name:'Bath & Brush',kind:'Service',price:35,dur:45,desc:'Warm bath, blow-dry, brush-out, nail trim'},
+  {id:2,name:'Full Groom — Small Dog',kind:'Service',price:55,dur:90,desc:'Bath, breed cut, nails, ear cleaning'},
+  {id:3,name:'Full Groom — Large Dog',kind:'Service',price:75,dur:120,desc:'Bath, cut, de-shed, nails, ear cleaning'},
+  {id:4,name:'Cat Groom',kind:'Service',price:65,dur:75,desc:'Gentle bath, comb-out, sanitary trim'},
+  {id:5,name:'Puppy First Groom',kind:'Service',price:40,dur:60,desc:'Slow intro groom for pups under 6 months'},
+  {id:6,name:'De-shedding Treatment',kind:'Add-on',price:25,dur:30,desc:'Undercoat removal + conditioning'},
+  {id:7,name:'Spa Day Package',kind:'Package',price:95,dur:150,desc:'Full groom + spa bath + paw balm + teeth'},
+  {id:8,name:'Monthly Care Package',kind:'Package',price:129,dur:0,desc:'4 bath & brush visits + 1 full groom / month'}],
+ pets:[
+  {id:1,pet:'Buddy',breed:'Golden Retriever',species:'Dog',size:'Large',owner:'Emma Wilson',phone:'+1 555 010 1122',note:'Friendly, loves the dryer',visits:12,spent:860,last:today(-21)},
+  {id:2,pet:'Milo',breed:'British Shorthair',species:'Cat',size:'Small',owner:'Sofia Ahmed',phone:'+1 555 010 5566',note:'Nervous — quiet room, Priya only',visits:7,spent:455,last:today(-14)},
+  {id:3,pet:'Coco',breed:'Toy Poodle',species:'Dog',size:'Small',owner:'Ava Thompson',phone:'+1 555 010 9900',note:'Teddy-bear cut, keep ears long',visits:15,spent:975,last:today(-28)},
+  {id:4,pet:'Rocky',breed:'German Shepherd',species:'Dog',size:'Large',owner:'Liam Carter',phone:'+1 555 010 3344',note:'Heavy shedder — de-shed every visit',visits:9,spent:720,last:today(-18)},
+  {id:5,pet:'Luna',breed:'Persian',species:'Cat',size:'Small',owner:'Noah Bennett',phone:'+1 555 010 7788',note:'Mats behind ears, be gentle',visits:5,spent:325,last:today(-35)},
+  {id:6,pet:'Daisy',breed:'Cocker Spaniel',species:'Dog',size:'Medium',owner:'Lucas Meyer',phone:'+1 555 011 2233',note:'Ear cleaning essential',visits:8,spent:520,last:today(-10)},
+  {id:7,pet:'Pepper',breed:'Border Collie',species:'Dog',size:'Medium',owner:'Mia Rossi',phone:'+1 555 012 4455',note:'High energy — morning slots',visits:4,spent:260,last:today(-7)},
+  {id:8,pet:'Simba',breed:'Maine Coon',species:'Cat',size:'Large',owner:'Omar Farouk',phone:'+1 555 012 6677',note:'Lion cut in summer',visits:6,spent:430,last:today(-42)}],
+ appointments:[
+  {id:1,pet:'Buddy',owner:'Emma Wilson',groomer:'Maya Chen',service:'Full Groom — Large Dog',date:today(),time:'09:00',status:'Completed',fee:75},
+  {id:2,pet:'Coco',owner:'Ava Thompson',groomer:'Diego Alvarez',service:'Spa Day Package',date:today(),time:'10:00',status:'In groom',fee:95},
+  {id:3,pet:'Milo',owner:'Sofia Ahmed',groomer:'Priya Nair',service:'Cat Groom',date:today(),time:'11:30',status:'Checked in',fee:65},
+  {id:4,pet:'Rocky',owner:'Liam Carter',groomer:'Tom Becker',service:'De-shedding Treatment',date:today(),time:'13:00',status:'Confirmed',fee:60},
+  {id:5,pet:'Daisy',owner:'Lucas Meyer',groomer:'Maya Chen',service:'Bath & Brush',date:today(),time:'14:30',status:'Confirmed',fee:35},
+  {id:6,pet:'Pepper',owner:'Mia Rossi',groomer:'Diego Alvarez',service:'Full Groom — Small Dog',date:today(),time:'16:00',status:'Confirmed',fee:55},
+  {id:7,pet:'Luna',owner:'Noah Bennett',groomer:'Priya Nair',service:'Cat Groom',date:today(1),time:'10:00',status:'Confirmed',fee:65},
+  {id:8,pet:'Simba',owner:'Omar Farouk',groomer:'Priya Nair',service:'Spa Day Package',date:today(1),time:'12:00',status:'Confirmed',fee:95}],
+ invoices:[
+  {id:'INV-2091',pet:'Buddy',owner:'Emma Wilson',items:'Full Groom — Large Dog',total:75,paid:75,date:today(),method:'Card'},
+  {id:'INV-2090',pet:'Coco',owner:'Ava Thompson',items:'Spa Day Package',total:95,paid:50,date:today(),method:'Cash'},
+  {id:'INV-2089',pet:'Daisy',owner:'Lucas Meyer',items:'Monthly Care Package',total:129,paid:129,date:today(),method:'Card'},
+  {id:'INV-2088',pet:'Rocky',owner:'Liam Carter',items:'Bath & Brush + De-shedding',total:60,paid:60,date:today(-1),method:'Cash'},
+  {id:'INV-2087',pet:'Milo',owner:'Sofia Ahmed',items:'Cat Groom',total:65,paid:40,date:today(-1),method:'Bank'},
+  {id:'INV-2086',pet:'Pepper',owner:'Mia Rossi',items:'Full Groom — Small Dog',total:55,paid:55,date:today(-2),method:'Card'}],
+ reminders:[
+  {id:1,pet:'Coco',owner:'Ava Thompson',phone:'+1 555 010 9900',type:'Pickup ready',when:'Today 12:15',msg:'Coco is looking fabulous and ready for pickup!',status:'Pending'},
+  {id:2,pet:'Luna',owner:'Noah Bennett',phone:'+1 555 010 7788',type:'Appointment tomorrow',when:'Today 18:00',msg:'Reminder: Luna\u2019s cat groom tomorrow at 10:00 with Priya.',status:'Pending'},
+  {id:3,pet:'Simba',owner:'Omar Farouk',phone:'+1 555 012 6677',type:'Rebook due',when:'Today 18:00',msg:'Simba is due for his next groom — book this week for 10% off.',status:'Pending'},
+  {id:4,pet:'Buddy',owner:'Emma Wilson',phone:'+1 555 010 1122',type:'Pickup ready',when:'Today 11:05',msg:'Buddy is done and ready to go home!',status:'Sent'},
+  {id:5,pet:'Milo',owner:'Sofia Ahmed',phone:'+1 555 010 5566',type:'Appointment today',when:'Today 09:00',msg:'Reminder: Milo\u2019s groom today at 11:30.',status:'Sent'}]
+};
+let db;try{db=JSON.parse(localStorage.getItem('pawflow')||'null')||structuredClone(seed)}catch(e){db=structuredClone(seed)}
+const save=()=>localStorage.setItem('pawflow',JSON.stringify(db));
+function toast(m){$('toast').textContent=m;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
+function fill(r){$('lemail').value=r+'@pawflow.demo';$('lpass').value=r+'123'}
+function doLogin(){
+ const e=$('lemail').value.trim(),p=$('lpass').value;
+ if(e==='admin@pawflow.demo'&&p==='admin123')user={name:'Maya Chen',role:'Admin'};
+ else if(e==='staff@pawflow.demo'&&p==='staff123')user={name:'Front Desk',role:'Staff'};
+ else return toast('Wrong email or password — use a demo account');
+ $('login').style.display='none';$('app').style.display='block';
+ $('uname').textContent=user.name;$('urole').textContent=user.role+' · '+db.salon.name;renderNav();go(page);
+}
+function logout(){user=null;$('app').style.display='none';$('login').style.display='grid'}
+const NAV=[['dashboard','Dashboard'],['appointments','Appointments'],['pets','Pets & Owners'],['groomers','Groomers'],['services','Services & Packages'],['billing','Billing / POS'],['reminders','Reminders'],['reports','Reports'],['settings','Settings']];
+function renderNav(){
+ $('nav').innerHTML=NAV.filter(([k])=>user.role==='Admin'||!['reports','settings'].includes(k))
+  .map(([k,t])=>`<button class="${page===k?'on':''}" onclick="go('${k}')">${t}${k==='reminders'?`<span class="bdg">${db.reminders.filter(r=>r.status==='Pending').length}</span>`:''}</button>`).join('');
+}
+function go(p){page=p;q='';renderNav();render()}
+const tag=s=>({Confirmed:'t-blue','Checked in':'t-amber','In groom':'t-coral',Completed:'t-green',Cancelled:'t-red',Pending:'t-amber',Sent:'t-green',Done:'t-grey',Service:'t-blue',Package:'t-coral','Add-on':'t-grey',Dog:'t-amber',Cat:'t-blue'}[s]||'t-grey');
+const T=s=>`<span class="tag ${tag(s)}">${esc(s)}</span>`;
+const ini=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+function head(t,s,act=''){$('ptitle').textContent=t;$('psub').textContent=s;$('pactions').innerHTML=act}
+function render(){({dashboard:vDash,appointments:vAppts,pets:vPets,groomers:vGroomers,services:vServices,billing:vBilling,reminders:vReminders,reports:vReports,settings:vSettings}[page]||vDash)()}
+
+function vDash(){
+ head('Dashboard',db.salon.name+' · '+new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}),
+  `<button class="btn" onclick="apptForm()">+ New appointment</button>`);
+ const tod=db.appointments.filter(a=>a.date===today());
+ const rev=db.invoices.filter(i=>i.date===today()).reduce((s,i)=>s+i.paid,0);
+ const due=db.invoices.reduce((s,i)=>s+(i.total-i.paid),0);
+ const pend=db.reminders.filter(r=>r.status==='Pending').length;
+ $('view').innerHTML=`
+ <div class="grid kpis">
+  <div class="card kpi"><span>Appointments today</span><b>${tod.length}</b><small>${tod.filter(a=>a.status==='Completed').length} completed · ${tod.filter(a=>a.status==='In groom').length} in groom</small></div>
+  <div class="card kpi"><span>Collected today</span><b>${money(rev)}</b><small>across ${db.invoices.filter(i=>i.date===today()).length} invoices</small></div>
+  <div class="card kpi"><span>Balance due</span><b>${money(due)}</b><small style="color:var(--red)">${db.invoices.filter(i=>i.total>i.paid).length} open invoices</small></div>
+  <div class="card kpi"><span>Reminders pending</span><b>${pend}</b><small>pickup &amp; rebook messages</small></div>
+ </div>
+ <div class="grid two" style="margin-top:16px">
+  <div class="card"><h3>Today's grooming board</h3><table><tr><th>Time</th><th>Pet</th><th>Groomer</th><th>Service</th><th>Status</th></tr>
+   ${tod.map(a=>`<tr><td><b>${a.time}</b></td><td><span class="av petav">${ini(a.pet)}</span><b>${esc(a.pet)}</b><div class="mut">${esc(a.owner)}</div></td><td>${esc(a.groomer)}</td><td>${esc(a.service)}</td><td>${T(a.status)}</td></tr>`).join('')||'<tr><td colspan=5>No appointments today</td></tr>'}
+  </table></div>
+  <div>
+   <div class="card"><h3>Groomer load today</h3>
+    ${db.groomers.map(g=>{const n=tod.filter(a=>a.groomer===g.name).length;return `<div class="row"><span><b>${esc(g.name)}</b><div class="mut">${esc(g.station)} · ★ ${g.rating}</div></span><span style="width:120px"><span class="bar"><i style="width:${Math.min(100,n*34)}%"></i></span></span><b>${n}</b></div>`}).join('')}
+   </div>
+   <div class="card" style="margin-top:16px"><h3>Needs attention</h3>
+    ${db.reminders.filter(r=>r.status==='Pending').slice(0,3).map(r=>`<div class="row"><span><b>${esc(r.pet)}</b> · ${esc(r.type)}<div class="mut">${esc(r.owner)} · ${esc(r.when)}</div></span><button class="ghost small" onclick="go('reminders')">Send</button></div>`).join('')}
+    ${db.invoices.filter(i=>i.total>i.paid).slice(0,2).map(i=>`<div class="row"><span><b>${money(i.total-i.paid)} due</b><div class="mut">${esc(i.pet)} · ${esc(i.owner)} · ${i.id}</div></span><button class="ghost small" onclick="go('billing')">Collect</button></div>`).join('')}
+   </div>
+  </div>
+ </div>`;
+}
+function vAppts(){
+ head('Appointments','Groomer-wise schedule with live status flow',`<button class="btn" onclick="apptForm()">+ New appointment</button>`);
+ const list=db.appointments.filter(a=>!q||(a.pet+a.owner+a.groomer+a.service).toLowerCase().includes(q));
+ const flow={Confirmed:'Checked in','Checked in':'In groom','In groom':'Completed'};
+ $('view').innerHTML=`<div class="card"><input class="search" placeholder="Search pet, owner, groomer…" value="${esc(q)}" oninput="q=this.value.toLowerCase();vAppts();this.focus();this.setSelectionRange(this.value.length,this.value.length)">
+ <table style="margin-top:12px"><tr><th>When</th><th>Pet / Owner</th><th>Groomer</th><th>Service</th><th>Fee</th><th>Status</th><th></th></tr>
+ ${list.map(a=>`<tr><td><b>${a.time}</b><div class="mut">${a.date===today()?'Today':a.date}</div></td>
+  <td><span class="av petav">${ini(a.pet)}</span><b>${esc(a.pet)}</b><div class="mut">${esc(a.owner)}</div></td>
+  <td>${esc(a.groomer)}</td><td>${esc(a.service)}</td><td><b>${money(a.fee)}</b></td><td>${T(a.status)}</td>
+  <td style="white-space:nowrap">${flow[a.status]?`<button class="ghost small" onclick="advance(${a.id},'${flow[a.status]}')">${flow[a.status]} →</button>`:''}
+  ${a.status==='Completed'?`<button class="ghost small" onclick="billFor(${a.id})">Bill</button>`:''}
+  ${!['Completed','Cancelled'].includes(a.status)?`<button class="ghost small" onclick="advance(${a.id},'Cancelled')">Cancel</button>`:''}</td></tr>`).join('')}
+ </table></div>`;
+}
+function advance(id,st){const a=db.appointments.find(x=>x.id===id);a.status=st;
+ if(st==='Completed')db.reminders.unshift({id:Date.now(),pet:a.pet,owner:a.owner,phone:(db.pets.find(p=>p.pet===a.pet)||{}).phone||'',type:'Pickup ready',when:'Now',msg:a.pet+' is looking fabulous and ready for pickup!',status:'Pending'});
+ save();renderNav();render();toast(a.pet+' → '+st)}
+function apptForm(){
+ openModal(`<h3 style="font-size:20px">New appointment</h3>
+ <div class="f2"><div><label>Pet</label><select id="f_pet">${db.pets.map(p=>`<option>${esc(p.pet)}</option>`).join('')}</select></div>
+ <div><label>Groomer</label><select id="f_gr">${db.groomers.map(g=>`<option>${esc(g.name)}</option>`).join('')}</select></div></div>
+ <label>Service / package</label><select id="f_sv">${db.services.map(s=>`<option value="${s.id}">${esc(s.name)} — ${money(s.price)}</option>`).join('')}</select>
+ <div class="f2"><div><label>Date</label><input id="f_date" type="date" value="${today()}"></div>
+ <div><label>Time</label><input id="f_time" type="time" value="10:00"></div></div>
+ <div class="flex" style="margin-top:20px"><button class="btn" onclick="saveAppt()">Book appointment</button><button class="ghost" onclick="closeModal()">Cancel</button></div>`);
+}
+function saveAppt(){const pet=db.pets.find(p=>p.pet===$('f_pet').value),sv=db.services.find(s=>s.id==$('f_sv').value);
+ db.appointments.push({id:Date.now(),pet:pet.pet,owner:pet.owner,groomer:$('f_gr').value,service:sv.name,date:$('f_date').value,time:$('f_time').value,status:'Confirmed',fee:sv.price});
+ db.appointments.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));save();closeModal();go('appointments');toast('Booked: '+pet.pet+' · '+sv.name)}
+function vPets(){
+ head('Pets & Owners','Breed, temperament notes, visit and spend history',`<button class="btn" onclick="petForm()">+ Add pet</button>`);
+ const list=db.pets.filter(p=>!q||(p.pet+p.breed+p.owner+p.phone).toLowerCase().includes(q));
+ $('view').innerHTML=`<div class="card"><input class="search" placeholder="Search pet, breed, owner, phone…" value="${esc(q)}" oninput="q=this.value.toLowerCase();vPets();this.focus();this.setSelectionRange(this.value.length,this.value.length)">
+ <table style="margin-top:12px"><tr><th>Pet</th><th>Owner</th><th>Notes for groomer</th><th>Visits</th><th>Lifetime spend</th><th>Last groom</th><th></th></tr>
+ ${list.map(p=>`<tr><td><span class="av petav">${ini(p.pet)}</span><b>${esc(p.pet)}</b> ${T(p.species)}<div class="mut">${esc(p.breed)} · ${esc(p.size)}</div></td>
+ <td><b>${esc(p.owner)}</b><div class="mut">${esc(p.phone)}</div></td><td class="mut" style="max-width:230px">${esc(p.note)}</td>
+ <td>${p.visits}</td><td><b>${money(p.spent)}</b></td><td>${p.last}</td>
+ <td><button class="ghost small" onclick="apptForm()">Book</button></td></tr>`).join('')}</table></div>`;
+}
+function petForm(){openModal(`<h3 style="font-size:20px">Add pet &amp; owner</h3>
+ <div class="f2"><div><label>Pet name</label><input id="p_pet"></div><div><label>Breed</label><input id="p_breed"></div></div>
+ <div class="f2"><div><label>Species</label><select id="p_sp"><option>Dog</option><option>Cat</option><option>Other</option></select></div>
+ <div><label>Size</label><select id="p_size"><option>Small</option><option>Medium</option><option>Large</option></select></div></div>
+ <div class="f2"><div><label>Owner</label><input id="p_owner"></div><div><label>Phone</label><input id="p_phone"></div></div>
+ <label>Groomer notes</label><textarea id="p_note" rows="2" placeholder="Temperament, allergies, preferred cut…"></textarea>
+ <div class="flex" style="margin-top:18px"><button class="btn" onclick="savePet()">Save pet</button><button class="ghost" onclick="closeModal()">Cancel</button></div>`)}
+function savePet(){if(!$('p_pet').value||!$('p_owner').value)return toast('Pet and owner names are required');
+ db.pets.push({id:Date.now(),pet:$('p_pet').value,breed:$('p_breed').value||'—',species:$('p_sp').value,size:$('p_size').value,owner:$('p_owner').value,phone:$('p_phone').value,note:$('p_note').value,visits:0,spent:0,last:'—'});
+ save();closeModal();vPets();toast('Pet added')}
+function vGroomers(){
+ head('Groomers','Stations, specialties and today\u2019s workload',user.role==='Admin'?`<button class="btn" onclick="groomerForm()">+ Add groomer</button>`:'');
+ const tod=db.appointments.filter(a=>a.date===today());
+ $('view').innerHTML=`<div class="grid three">${db.groomers.map(g=>{const mine=tod.filter(a=>a.groomer===g.name);
+  return `<div class="card svc"><div class="flex"><span class="av">${ini(g.name)}</span><div><b>${esc(g.name)}</b><div class="mut">${esc(g.spec)}</div></div></div>
+  <div class="row"><span class="mut">Station</span><b>${esc(g.station)}</b></div>
+  <div class="row"><span class="mut">Rating</span><b>★ ${g.rating}</b></div>
+  <div class="row"><span class="mut">Grooms done</span><b>${g.jobs}</b></div>
+  <div class="row"><span class="mut">Today</span><b>${mine.length} pets</b></div>
+  ${mine.map(a=>`<div class="row"><span>${a.time} · <b>${esc(a.pet)}</b></span>${T(a.status)}</div>`).join('')||'<div class="row mut">No pets today</div>'}
+  </div>`}).join('')}</div>`;
+}
+function groomerForm(){openModal(`<h3 style="font-size:20px">Add groomer</h3>
+ <label>Name</label><input id="g_name"><label>Specialty</label><input id="g_spec" placeholder="e.g. Cats & small pets">
+ <label>Station</label><input id="g_station" placeholder="Station 5">
+ <div class="flex" style="margin-top:18px"><button class="btn" onclick="saveGroomer()">Save groomer</button><button class="ghost" onclick="closeModal()">Cancel</button></div>`)}
+function saveGroomer(){if(!$('g_name').value)return toast('Name required');
+ db.groomers.push({id:Date.now(),name:$('g_name').value,spec:$('g_spec').value||'Groomer',station:$('g_station').value||'Station '+(db.groomers.length+1),rating:5.0,jobs:0});
+ save();closeModal();vGroomers();toast('Groomer added')}
+function vServices(){
+ head('Services & Packages','Price list shown at booking and POS',user.role==='Admin'?`<button class="btn" onclick="serviceForm()">+ Add service</button>`:'');
+ $('view').innerHTML=`<div class="grid three">${db.services.map(s=>`<div class="card svc">
+  <div class="flex" style="justify-content:space-between"><b>${esc(s.name)}</b>${T(s.kind)}</div>
+  <p class="mut" style="margin:10px 0;line-height:1.5">${esc(s.desc)}</p>
+  <div class="flex" style="justify-content:space-between"><span class="price">${money(s.price)}</span><span class="mut">${s.dur?s.dur+' min':'Monthly'}</span></div>
+  <button class="ghost small" style="margin-top:12px" onclick="apptForm()">Book this</button></div>`).join('')}</div>`;
+}
+function serviceForm(){openModal(`<h3 style="font-size:20px">Add service / package</h3>
+ <label>Name</label><input id="s_name">
+ <div class="f2"><div><label>Kind</label><select id="s_kind"><option>Service</option><option>Package</option><option>Add-on</option></select></div>
+ <div><label>Price ($)</label><input id="s_price" type="number" value="45"></div></div>
+ <label>Duration (minutes)</label><input id="s_dur" type="number" value="60">
+ <label>Description</label><textarea id="s_desc" rows="2"></textarea>
+ <div class="flex" style="margin-top:18px"><button class="btn" onclick="saveService()">Save</button><button class="ghost" onclick="closeModal()">Cancel</button></div>`)}
+function saveService(){if(!$('s_name').value)return toast('Name required');
+ db.services.push({id:Date.now(),name:$('s_name').value,kind:$('s_kind').value,price:+$('s_price').value||0,dur:+$('s_dur').value||0,desc:$('s_desc').value});
+ save();closeModal();vServices();toast('Service added')}
+function vBilling(){
+ head('Billing / POS','Invoices, part-payments and balance-due tracking',`<button class="btn" onclick="invoiceForm()">+ New invoice</button>`);
+ const due=db.invoices.reduce((s,i)=>s+i.total-i.paid,0);
+ $('view').innerHTML=`<div class="grid kpis" style="grid-template-columns:repeat(3,1fr)">
+  <div class="card kpi"><span>Invoiced (all)</span><b>${money(db.invoices.reduce((s,i)=>s+i.total,0))}</b></div>
+  <div class="card kpi"><span>Collected</span><b>${money(db.invoices.reduce((s,i)=>s+i.paid,0))}</b></div>
+  <div class="card kpi"><span>Balance due</span><b style="color:var(--red)">${money(due)}</b></div></div>
+ <div class="card" style="margin-top:16px"><table><tr><th>Invoice</th><th>Pet / Owner</th><th>Items</th><th>Total</th><th>Paid</th><th>Due</th><th>Method</th><th></th></tr>
+ ${db.invoices.map(i=>`<tr><td><b>${i.id}</b><div class="mut">${i.date}</div></td>
+ <td><b>${esc(i.pet)}</b><div class="mut">${esc(i.owner)}</div></td><td>${esc(i.items)}</td>
+ <td>${money(i.total)}</td><td>${money(i.paid)}</td>
+ <td>${i.total>i.paid?`<b style="color:var(--red)">${money(i.total-i.paid)}</b>`:'<span class="tag t-green">Paid</span>'}</td><td>${i.method}</td>
+ <td style="white-space:nowrap">${i.total>i.paid?`<button class="ghost small" onclick="payDue('${i.id}')">Collect due</button>`:''}
+ <button class="ghost small" onclick="receipt('${i.id}')">Receipt</button></td></tr>`).join('')}</table></div>`;
+}
+function invoiceForm(pre){openModal(`<h3 style="font-size:20px">New invoice (POS)</h3>
+ <div class="f2"><div><label>Pet</label><select id="i_pet">${db.pets.map(p=>`<option ${pre&&pre.pet===p.pet?'selected':''}>${esc(p.pet)}</option>`).join('')}</select></div>
+ <div><label>Service / package</label><select id="i_sv" onchange="document.getElementById('i_total').value=this.selectedOptions[0].dataset.p;document.getElementById('i_paid').value=this.selectedOptions[0].dataset.p">
+ ${db.services.map(s=>`<option data-p="${s.price}" ${pre&&pre.service===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div></div>
+ <div class="f2"><div><label>Total ($)</label><input id="i_total" type="number" value="${pre?pre.fee:db.services[0].price}"></div>
+ <div><label>Paid now ($)</label><input id="i_paid" type="number" value="${pre?pre.fee:db.services[0].price}"></div></div>
+ <label>Method</label><select id="i_method"><option>Cash</option><option>Card</option><option>Bank</option><option>Wallet</option></select>
+ <p class="mut" style="margin-top:10px">Pay less than the total to record a part-payment — the balance stays as due.</p>
+ <div class="flex" style="margin-top:16px"><button class="btn" onclick="saveInvoice()">Create invoice</button><button class="ghost" onclick="closeModal()">Cancel</button></div>`)}
+function billFor(id){const a=db.appointments.find(x=>x.id===id);go('billing');invoiceForm(a)}
+function saveInvoice(){const pet=db.pets.find(p=>p.pet===$('i_pet').value);
+ const inv={id:'INV-'+(2092+db.invoices.length),pet:pet.pet,owner:pet.owner,items:$('i_sv').value,total:+$('i_total').value||0,paid:Math.min(+$('i_paid').value||0,+$('i_total').value||0),date:today(),method:$('i_method').value};
+ db.invoices.unshift(inv);pet.visits++;pet.spent+=inv.paid;pet.last=today();save();closeModal();vBilling();toast('Invoice '+inv.id+' created');receipt(inv.id)}
+function payDue(id){const i=db.invoices.find(x=>x.id===id);i.paid=i.total;save();vBilling();toast(id+' fully paid')}
+function receipt(id){const i=db.invoices.find(x=>x.id===id);
+ openModal(`<div style="text-align:center"><div class="logo" style="justify-content:center;color:var(--plum)">Paw<span>Flow</span></div>
+ <p class="mut">${esc(db.salon.name)} · ${esc(db.salon.address)} · ${esc(db.salon.phone)}</p></div>
+ <div class="row"><span>Invoice</span><b>${i.id}</b></div><div class="row"><span>Date</span><b>${i.date}</b></div>
+ <div class="row"><span>Pet / Owner</span><b>${esc(i.pet)} · ${esc(i.owner)}</b></div>
+ <div class="row"><span>Items</span><b>${esc(i.items)}</b></div>
+ <div class="row"><span>Total</span><b>${money(i.total)}</b></div><div class="row"><span>Paid (${i.method})</span><b>${money(i.paid)}</b></div>
+ <div class="row"><span>Balance due</span><b style="color:${i.total>i.paid?'var(--red)':'var(--green)'}">${money(i.total-i.paid)}</b></div>
+ <p class="mut" style="text-align:center;margin:14px 0">Thank you — see you at the next groom!</p>
+ <div class="flex no-print" style="justify-content:center"><button class="btn" onclick="window.print()">Print receipt</button><button class="ghost" onclick="closeModal()">Close</button></div>`)}
+function vReminders(){
+ head('Reminders','Pickup-ready, appointment and rebook messages to send',`<button class="btn" onclick="reminderForm()">+ New reminder</button>`);
+ $('view').innerHTML=`<div class="card"><table><tr><th></th><th>Pet / Owner</th><th>Type</th><th>When</th><th>Message</th><th>Status</th><th></th></tr>
+ ${db.reminders.map(r=>`<tr><td><input class="check" type="checkbox" ${r.status!=='Pending'?'checked disabled':''} onchange="setReminder(${r.id},'Done')"></td>
+ <td><b>${esc(r.pet)}</b><div class="mut">${esc(r.owner)} · ${esc(r.phone)}</div></td><td>${esc(r.type)}</td><td>${esc(r.when)}</td>
+ <td class="mut" style="max-width:320px">${esc(r.msg)}</td><td>${T(r.status)}</td>
+ <td style="white-space:nowrap">${r.status==='Pending'?`<button class="ghost small" onclick="setReminder(${r.id},'Sent')">Mark sent</button>
+ <a class="ghost small" style="text-decoration:none;display:inline-block" target="_blank" href="https://wa.me/${r.phone.replace(/[^0-9]/g,'')}?text=${encodeURIComponent(r.msg)}">WhatsApp</a>`:''}</td></tr>`).join('')}
+ </table><p class="mut" style="margin-top:12px">Completing an appointment automatically adds a pickup-ready reminder here.</p></div>`;
+}
+function setReminder(id,st){db.reminders.find(r=>r.id===id).status=st;save();renderNav();vReminders();toast('Reminder '+st.toLowerCase())}
+function reminderForm(){openModal(`<h3 style="font-size:20px">New reminder</h3>
+ <label>Pet</label><select id="r_pet">${db.pets.map(p=>`<option>${esc(p.pet)}</option>`).join('')}</select>
+ <div class="f2"><div><label>Type</label><select id="r_type"><option>Pickup ready</option><option>Appointment tomorrow</option><option>Rebook due</option><option>Custom</option></select></div>
+ <div><label>When</label><input id="r_when" value="Today 18:00"></div></div>
+ <label>Message</label><textarea id="r_msg" rows="3"></textarea>
+ <div class="flex" style="margin-top:16px"><button class="btn" onclick="saveReminder()">Add reminder</button><button class="ghost" onclick="closeModal()">Cancel</button></div>`)}
+function saveReminder(){const pet=db.pets.find(p=>p.pet===$('r_pet').value);
+ db.reminders.unshift({id:Date.now(),pet:pet.pet,owner:pet.owner,phone:pet.phone,type:$('r_type').value,when:$('r_when').value,msg:$('r_msg').value||('Hello '+pet.owner+', a quick update about '+pet.pet+'.'),status:'Pending'});
+ save();closeModal();renderNav();vReminders();toast('Reminder added')}
+function vReports(){
+ if(user.role!=='Admin')return vDash();
+ head('Reports','Revenue, collection and groomer performance',`<button class="btn" onclick="exportCSV()">Export invoices CSV</button>`);
+ const tot=db.invoices.reduce((s,i)=>s+i.total,0),paid=db.invoices.reduce((s,i)=>s+i.paid,0);
+ const bySvc={};db.appointments.forEach(a=>bySvc[a.service]=(bySvc[a.service]||0)+a.fee);
+ const max=Math.max(...Object.values(bySvc),1);
+ $('view').innerHTML=`<div class="grid kpis">
+  <div class="card kpi"><span>Total invoiced</span><b>${money(tot)}</b></div>
+  <div class="card kpi"><span>Collected</span><b>${money(paid)}</b><small>${tot?Math.round(paid/tot*100):0}% collection rate</small></div>
+  <div class="card kpi"><span>Balance due</span><b style="color:var(--red)">${money(tot-paid)}</b></div>
+  <div class="card kpi"><span>Pets on file</span><b>${db.pets.length}</b><small>${db.pets.reduce((s,p)=>s+p.visits,0)} lifetime visits</small></div></div>
+ <div class="grid two" style="margin-top:16px">
+  <div class="card"><h3>Booked revenue by service</h3>
+   ${Object.entries(bySvc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="row"><span style="flex:1">${esc(k)}</span><span style="width:160px"><span class="bar"><i style="width:${v/max*100}%"></i></span></span><b>${money(v)}</b></div>`).join('')}</div>
+  <div class="card"><h3>Groomer performance</h3>
+   ${db.groomers.map(g=>`<div class="row"><span><b>${esc(g.name)}</b><div class="mut">${esc(g.spec)}</div></span><span>★ ${g.rating} · ${g.jobs} grooms</span></div>`).join('')}
+   <h3 style="margin-top:18px">Top pets by spend</h3>
+   ${[...db.pets].sort((a,b)=>b.spent-a.spent).slice(0,4).map(p=>`<div class="row"><span><b>${esc(p.pet)}</b> <span class="mut">${esc(p.owner)}</span></span><b>${money(p.spent)}</b></div>`).join('')}
+  </div></div>`;
+}
+function exportCSV(){const rows=[['Invoice','Date','Pet','Owner','Items','Total','Paid','Due','Method'],
+ ...db.invoices.map(i=>[i.id,i.date,i.pet,i.owner,i.items,i.total,i.paid,i.total-i.paid,i.method])];
+ const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='pawflow-invoices.csv';a.click();toast('CSV exported')}
+function vSettings(){
+ if(user.role!=='Admin')return vDash();
+ head('Settings','Salon profile, demo accounts and data');
+ $('view').innerHTML=`<div class="grid two"><div class="card"><h3>Salon profile</h3>
+ <label>Salon name</label><input id="set_name" value="${esc(db.salon.name)}">
+ <label>Phone</label><input id="set_phone" value="${esc(db.salon.phone)}">
+ <label>Address</label><input id="set_addr" value="${esc(db.salon.address)}">
+ <button class="btn" style="margin-top:18px" onclick="saveSettings()">Save settings</button></div>
+ <div><div class="card"><h3>Demo accounts &amp; roles</h3>
+ <div class="row"><span>admin@pawflow.demo / admin123</span>${T('Completed')}</div>
+ <div class="row"><span>staff@pawflow.demo / staff123</span><span class="tag t-blue">Staff</span></div>
+ <p class="mut" style="margin-top:10px;line-height:1.6">Admin: reports, settings, groomers &amp; price list. Staff: appointments, pets, billing and reminders.</p></div>
+ <div class="card" style="margin-top:16px"><h3>Data</h3>
+ <p class="mut" style="line-height:1.6">All data lives in this browser (localStorage). Export CSV from Reports for backup.</p>
+ <button class="ghost" style="margin-top:12px" onclick="if(confirm('Reset to demo seed data?')){db=structuredClone(seed);save();renderNav();render();toast('Demo data restored')}">Reset demo data</button></div></div></div>`;
+}
+function saveSettings(){db.salon={name:$('set_name').value,phone:$('set_phone').value,address:$('set_addr').value,currency:'$'};
+ save();$('urole').textContent=user.role+' · '+db.salon.name;toast('Settings saved')}
+function openModal(h){$('mbox').innerHTML=h;$('modal').classList.add('open')}
+function closeModal(){$('modal').classList.remove('open')}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+/* Demo deep-link: ?demo=admin&page=billing  (also used for screenshots) */
+const qp=new URLSearchParams(location.search);
+if(qp.get('demo')){fill(qp.get('demo')==='staff'?'staff':'admin');page=qp.get('page')||'dashboard';doLogin()}
+</script></body></html>

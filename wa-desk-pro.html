@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WA Desk Pro — WhatsApp Support Desk & Shared Inbox</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root{--wa:#128c7e;--wa2:#25d366;--deep:#075e54;--navy:#0b2e2a;--bg:#f0f4f3;--card:#fff;--mut:#64748b;--line:#e2e8f0;--amber:#f59e0b;--red:#ef4444;--green:#16a34a;--chatbg:#ece5dd;--out:#d9fdd3}
+body{background:var(--bg);color:#0f172a}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;font-weight:600;font-size:14px}
+.btn{background:var(--wa);color:#fff}.btn:hover{background:var(--deep)}
+.btn2{background:var(--wa2);color:#063b2e}.ghost{background:#e6f4f1;color:var(--deep)}
+.danger{background:#fee2e2;color:#991b1b}.small{padding:7px 12px;font-size:13px;border-radius:8px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px}
+label{font-size:12px;font-weight:700;color:var(--mut);display:block;margin:10px 0 5px;text-transform:uppercase;letter-spacing:.04em}
+#login{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr}
+.hero{background:linear-gradient(150deg,#06231f,#075e54 55%,#128c7e);color:#fff;padding:60px;display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-size:50px;line-height:1.05;margin:18px 0}.hero p{font-size:17px;opacity:.92;max-width:540px;line-height:1.6}
+.logo{font-size:26px;font-weight:900}.logo span{color:var(--wa2)}
+.pills{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}.pill{background:rgba(255,255,255,.14);padding:8px 14px;border-radius:999px;font-size:13px}
+.chatmock{margin-top:34px;max-width:430px;background:var(--chatbg);border-radius:18px;padding:16px;color:#111;box-shadow:0 24px 50px rgba(0,0,0,.28)}
+.bub{max-width:82%;padding:9px 12px;border-radius:10px;font-size:13.5px;line-height:1.45;margin:7px 0;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.bub.in{background:#fff}.bub.out{background:var(--out);margin-left:auto}
+.bub small{display:block;text-align:right;color:#8696a0;font-size:10.5px;margin-top:3px}
+.autotag{font-size:10px;font-weight:800;color:var(--wa);text-transform:uppercase;letter-spacing:.05em}
+.loginbox{display:flex;align-items:center;justify-content:center;padding:40px}
+.lcard{background:#fff;border-radius:20px;padding:36px;width:100%;max-width:420px;box-shadow:0 20px 50px rgba(7,94,84,.14)}
+.lcard h2{font-size:26px;margin-bottom:6px}.sub{color:var(--mut);font-size:14px}
+.demo{background:#ecfdf5;border:1px dashed var(--wa);border-radius:12px;padding:12px 14px;font-size:13px;margin:16px 0;line-height:1.7}
+.rolebtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.simnote{margin-top:16px;font-size:12px;color:var(--mut);line-height:1.5}
+#app{display:none;min-height:100vh}
+aside{position:fixed;inset:0 auto 0 0;width:238px;background:var(--navy);color:#fff;padding:24px 16px;display:flex;flex-direction:column;z-index:20}
+aside .logo{padding:0 8px 6px}.bizline{padding:0 8px 18px;font-size:12.5px;color:#9fd8cb}
+.nav button{display:flex;width:100%;gap:10px;background:none;color:#c7e8e0;text-align:left;padding:11px 12px;margin:2px 0;font-size:14px;align-items:center}
+.nav button.on,.nav button:hover{background:rgba(37,211,102,.16);color:#fff}
+.nav .bdg{margin-left:auto;background:var(--wa2);color:#063b2e;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px}
+.simchip{margin:14px 4px 0;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.45);color:#fde68a;border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.45}
+.userbox{margin-top:auto;background:rgba(255,255,255,.08);border-radius:14px;padding:14px;font-size:13px;line-height:1.6}
+main{margin-left:238px;padding:26px 32px;max-width:1440px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:16px;flex-wrap:wrap}
+.top h2{font-size:27px}.top p{color:var(--mut);font-size:14px;margin-top:3px}
+.grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h3{font-size:16px;margin-bottom:12px}
+.kpi b{font-size:30px;display:block;margin:6px 0}.kpi span{color:var(--mut);font-size:13px;font-weight:600}
+.kpi em{font-style:normal;font-size:12.5px;color:var(--wa);font-weight:700}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.t-green{background:#dcfce7;color:#166534}.t-amber{background:#fef3c7;color:#92400e}.t-red{background:#fee2e2;color:#991b1b}
+.t-blue{background:#dbeafe;color:#1e40af}.t-grey{background:#e2e8f0;color:#475569}.t-wa{background:#d1fae5;color:#065f46}
+.t-purple{background:#ede9fe;color:#5b21b6}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mut);font-size:12px;text-transform:uppercase;padding:10px 8px;border-bottom:1px solid var(--line)}
+td{padding:11px 8px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.two{grid-template-columns:1.6fr 1fr}.three{grid-template-columns:repeat(3,1fr)}
+.bar{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--wa),var(--wa2))}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:14px}
+.row:last-child{border-bottom:0}
+.ava{width:42px;height:42px;border-radius:50%;background:linear-gradient(140deg,var(--wa),var(--wa2));color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-size:15px}
+.ava.sm{width:32px;height:32px;min-width:32px;font-size:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:7px 13px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:600}
+.chip.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+/* Inbox */
+.inboxwrap{display:grid;grid-template-columns:330px 1fr 290px;gap:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;height:calc(100vh - 150px);min-height:560px}
+.convlist{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.convhead{padding:14px;border-bottom:1px solid var(--line)}
+.convscroll{overflow-y:auto;flex:1}
+.conv{display:flex;gap:11px;padding:13px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer;align-items:flex-start}
+.conv:hover{background:#f8fafc}.conv.on{background:#e7f6f0}
+.conv .nm{font-weight:700;font-size:14.5px;display:flex;justify-content:space-between;gap:8px}
+.conv .pv{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:205px;margin-top:2px}
+.conv .tm{font-size:11px;color:var(--mut);white-space:nowrap}
+.unread{background:var(--wa2);color:#063b2e;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.chatpane{display:flex;flex-direction:column;min-width:0;background:var(--chatbg)}
+.chathead{background:#f0f2f5;padding:11px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #d9dee2}
+.chathead b{font-size:15.5px;white-space:nowrap}.chathead span{white-space:nowrap}.chathead span{display:block;font-size:12px;color:#667781}
+.msgs{flex:1;overflow-y:auto;padding:18px 22px}
+.msgs .bub{font-size:14px;max-width:68%}
+.sysnote{text-align:center;margin:12px auto;background:#fdf3c6;color:#54656f;font-size:12px;padding:6px 14px;border-radius:8px;max-width:480px;box-shadow:0 1px 1px rgba(0,0,0,.1)}
+.note{background:#fff7d6!important;border:1px dashed #eab308}
+.typing{display:inline-flex;gap:4px;padding:12px 14px;background:#fff;border-radius:10px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#94a3b8;animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,100%{opacity:.3}50%{opacity:1}}
+.composer{background:#f0f2f5;padding:11px 14px;border-top:1px solid #d9dee2}
+.quickrow{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+.qr{background:#fff;border:1px solid #cfd8dc;color:var(--deep);padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:600}
+.qr:hover{background:#e7f6f0}
+.sendrow{display:flex;gap:9px;align-items:flex-end}
+.sendrow textarea{flex:1;resize:none;height:44px;border-radius:22px;padding:12px 16px}
+.sendbtn{width:46px;height:46px;border-radius:50%;background:var(--wa);color:#fff;font-size:18px;flex:none;padding:0}
+.sidepane{border-left:1px solid var(--line);overflow-y:auto;padding:18px;background:#fff}
+.sidepane h4{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:18px 0 9px}
+.sidepane h4:first-child{margin-top:0}
+.tagx{display:inline-flex;gap:6px;align-items:center;background:#e7f6f0;color:var(--deep);padding:4px 6px 4px 11px;border-radius:999px;font-size:12.5px;font-weight:700;margin:0 5px 6px 0}
+.tagx button{background:none;padding:0 4px;color:var(--deep);font-size:14px}
+.kv{display:flex;justify-content:space-between;font-size:13.5px;padding:6px 0;border-bottom:1px solid #f1f5f9}
+.kv span{color:var(--mut)}
+/* Charts */
+.cols{display:flex;align-items:flex-end;gap:14px;height:170px;padding-top:10px}
+.col{flex:1;text-align:center;font-size:12px;color:var(--mut)}
+.col i{display:block;background:linear-gradient(180deg,var(--wa2),var(--wa));border-radius:8px 8px 3px 3px;margin:0 auto 7px;width:70%}
+.col b{color:#0f172a;display:block;font-size:13px;margin-bottom:4px}
+.modal{position:fixed;inset:0;background:rgba(6,35,31,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+.mcard{background:#fff;border-radius:18px;padding:26px;width:100%;max-width:520px;max-height:92vh;overflow-y:auto}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:13px 22px;border-radius:12px;font-size:14px;font-weight:600;display:none;z-index:60;box-shadow:0 16px 40px rgba(0,0,0,.3);max-width:92vw;text-align:center}
+.switch{position:relative;width:44px;height:24px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switch i{position:absolute;inset:0;background:#cbd5e1;border-radius:999px;transition:.2s;cursor:pointer}
+.switch i:before{content:"";position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;left:3px;transition:.2s}
+.switch input:checked+i{background:var(--wa2)}.switch input:checked+i:before{left:23px}
+.backbtn{display:none}
+@media(max-width:1180px){.inboxwrap{grid-template-columns:300px 1fr}.sidepane{display:none}.sidepane.open{display:block;position:fixed;right:0;top:0;bottom:0;width:300px;z-index:40;box-shadow:-16px 0 40px rgba(0,0,0,.2)}}
+@media(max-width:860px){
+#login{grid-template-columns:1fr}.hero{padding:38px 26px}.hero h1{font-size:36px}.chatmock{display:none}
+aside{width:100%;height:60px;flex-direction:row;align-items:center;padding:8px 12px;overflow-x:auto}
+aside .logo{font-size:19px;padding:0 6px}.bizline,.simchip,.userbox{display:none}
+.nav{display:flex}.nav button{white-space:nowrap;padding:8px 10px}.nav .bdg{display:none}
+main{margin-left:0;padding:78px 14px 24px}.kpis,.two,.three{grid-template-columns:1fr 1fr}
+.inboxwrap{grid-template-columns:1fr;height:calc(100vh - 190px)}
+.chatpane{display:none}.inboxwrap.showchat .chatpane{display:flex}.inboxwrap.showchat .convlist{display:none}
+.backbtn{display:inline-block}.msgs .bub{max-width:86%}
+}
+@media(max-width:540px){.kpis,.two,.three{grid-template-columns:1fr}}
+</style></head><body>
+
+<div id="login">
+  <div class="hero">
+    <div class="logo">WA Desk <span>Pro</span></div>
+    <h1>Every WhatsApp customer, answered in minutes.</h1>
+    <p>One shared inbox for your whole team — FAQ auto-replies, instant order-status answers, ticket tags, human handover and analytics. No more lost chats on one phone.</p>
+    <div class="pills"><span class="pill">Shared team inbox</span><span class="pill">FAQ auto-replies</span><span class="pill">Order-status answers</span><span class="pill">Ticket tagging</span><span class="pill">Human handover</span><span class="pill">Analytics</span></div>
+    <div class="chatmock">
+      <div class="bub in">Assalamu alaikum, amar order ORD-1042 kobe pabo?<small>10:24 AM</small></div>
+      <div class="bub out"><span class="autotag">Auto-reply</span><br>Wa alaikum assalam! Your order ORD-1042 is out for delivery and should reach you today. Rider will call before arrival.<small>10:24 AM ✓✓</small></div>
+      <div class="bub in">Dhonnobad! Cash on delivery hobe to?<small>10:25 AM</small></div>
+    </div>
+  </div>
+  <div class="loginbox"><div class="lcard">
+    <h2>Welcome back</h2><p class="sub">Sign in to your support desk</p>
+    <div class="demo"><b>Demo accounts</b><br>Admin — admin@wadesk.demo / admin123<br>Agent — agent@wadesk.demo / agent123</div>
+    <label>Email or username</label><input id="liUser" value="admin@wadesk.demo" autocomplete="username">
+    <label>Password</label><input id="liPass" type="password" value="admin123" autocomplete="current-password">
+    <button class="btn" style="width:100%;margin-top:18px" onclick="doLogin()">Sign in</button>
+    <div class="rolebtns">
+      <button class="ghost" onclick="quickLogin('admin')">Demo as Admin</button>
+      <button class="ghost" onclick="quickLogin('agent')">Demo as Agent</button>
+    </div>
+    <p class="simnote">Demo note: this is a simulated support-desk workspace with seed conversations. It does not connect to the live WhatsApp Business API — see README for how to wire it to your own number.</p>
+  </div></div>
+</div>
+
+<div id="app">
+  <aside>
+    <div class="logo">WA Desk <span>Pro</span></div>
+    <div class="bizline" id="bizLine">ShopNest BD · +880 1XXX-XXXXXX</div>
+    <nav class="nav" id="nav"></nav>
+    <div class="simchip">Simulated demo inbox — messages are seed data, not a live WhatsApp connection.</div>
+    <div class="userbox" id="userBox"></div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<div class="modal" id="modal"><div class="mcard" id="mcard"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='wadesk_v1';
+const AGENTS=[{id:'admin',name:'Nazmul (Admin)',role:'Admin'},{id:'agent',name:'Rafi (Agent)',role:'Agent'},{id:'sadia',name:'Sadia (Agent)',role:'Agent'},{id:'tanvir',name:'Tanvir (Agent)',role:'Agent'}];
+const ALLTAGS=['order','delivery','price','refund','complaint','vip','wholesale','payment','new-lead'];
+function seed(){return {
+ biz:{name:'ShopNest BD',phone:'+880 1712-345678',hours:'9 AM – 10 PM, every day',welcome:'Assalamu alaikum! Welcome to ShopNest BD. Ask about price, delivery or your order status.',fallback:'Thanks for your message! A support agent will reply shortly. For urgent help call +880 1712-345678.',autoOn:true},
+ orders:[
+  {id:'ORD-1042',customer:'Fatema Akter',item:'Cotton Three-Piece (Maroon)',amount:1850,status:'Out for delivery',eta:'Today',courier:'Steadfast'},
+  {id:'ORD-1041',customer:'Ariful Islam',item:'Wireless Earbuds Pro',amount:1290,status:'Shipped',eta:'Tomorrow',courier:'Pathao'},
+  {id:'ORD-1040',customer:'Sharmin Sultana',item:'Baby Dress Set (3 pc)',amount:990,status:'Delivered',eta:'Delivered yesterday',courier:'Steadfast'},
+  {id:'ORD-1039',customer:'Mehedi Hasan',item:'Men\'s Polo Shirt x2',amount:1580,status:'Processing',eta:'2–3 days',courier:'—'},
+  {id:'ORD-1038',customer:'Nusrat Jahan',item:'Skincare Combo Pack',amount:1450,status:'Delivered',eta:'Delivered 2 days ago',courier:'Pathao'},
+  {id:'ORD-1037',customer:'Kamrul Hasan',item:'Smart Watch Series 8',amount:2490,status:'Returned',eta:'Refund processing',courier:'Steadfast'},
+  {id:'ORD-1036',customer:'Rina Begum',item:'Jamdani Saree',amount:3200,status:'Shipped',eta:'Tomorrow',courier:'Pathao'}],
+ faqs:[
+  {id:1,keys:'price,dam,koto,tk',q:'Price enquiry',a:'Thanks for asking! Please share the product name or a screenshot and we will confirm the exact price with any running offer.',on:true,hits:142},
+  {id:2,keys:'delivery charge,delivery fee,charge koto',q:'Delivery charge',a:'Delivery charge is ৳70 inside Dhaka and ৳130 outside Dhaka. Cash on delivery is available everywhere in Bangladesh.',on:true,hits:118},
+  {id:3,keys:'cash on delivery,cod,cash',q:'Cash on delivery',a:'Yes, cash on delivery is available. Please check the product in front of the rider before paying.',on:true,hits:96},
+  {id:4,keys:'order status,where is my order,kobe pabo,order koi,tracking',q:'Order status (auto from order ID)',a:'__ORDER__',on:true,hits:87},
+  {id:5,keys:'refund,return,ferot,taka back',q:'Refund & return',a:'Sorry for the trouble. You can return within 7 days if the product is unused. Please share your order ID and a photo — our team will arrange pickup and refund.',on:true,hits:41},
+  {id:6,keys:'open,hours,time,kokhon,shop time',q:'Opening hours',a:'We reply every day from 9 AM to 10 PM. You can place an order anytime — we confirm in the morning.',on:true,hits:35},
+  {id:7,keys:'address,location,shop koi,showroom',q:'Shop address',a:'Our pickup point: House 12, Road 5, Mirpur 10, Dhaka. Please call before coming: +880 1712-345678.',on:true,hits:28},
+  {id:8,keys:'wholesale,bulk,paikari',q:'Wholesale',a:'Yes, we offer wholesale pricing on 20+ pieces. Tell us the product and quantity — our sales team will send the rate chart.',on:true,hits:19}],
+ convs:[
+  {id:'c1',name:'Fatema Akter',phone:'+880 1812-445566',status:'open',priority:'high',assignee:'agent',tags:['order','delivery'],order:'ORD-1042',unread:1,needsHuman:false,csat:5,msgs:[
+    {f:'in',t:'Assalamu alaikum, ami kalke three-piece order korechilam. Order ORD-1042, kobe pabo?',tm:'10:21 AM'},
+    {f:'auto',t:'Wa alaikum assalam! Your order ORD-1042 (Cotton Three-Piece (Maroon), ৳1,850) is out for delivery via Steadfast and should reach you today. The rider will call before arrival.',tm:'10:21 AM'},
+    {f:'in',t:'Dhonnobad! Cash on delivery hobe to? Bashay taka ready rakhbo.',tm:'10:24 AM'}]},
+  {id:'c2',name:'Ariful Islam',phone:'+880 1913-778899',status:'open',priority:'normal',assignee:'sadia',tags:['order'],order:'ORD-1041',unread:0,needsHuman:false,csat:null,msgs:[
+    {f:'in',t:'Earbuds er warranty ache ki?',tm:'9:48 AM'},
+    {f:'agent',who:'Sadia',t:'Ji bhaiya, 6 months replacement warranty ache. Warranty card box er vitore paben.',tm:'9:52 AM'},
+    {f:'in',t:'Thik ache, order confirm korlam. ORD-1041',tm:'9:55 AM'},
+    {f:'agent',who:'Sadia',t:'Confirm hoyeche. Kalke peye jaben in sha Allah.',tm:'9:56 AM'}]},
+  {id:'c3',name:'Sharmin Sultana',phone:'+880 1715-223344',status:'resolved',priority:'normal',assignee:'agent',tags:['delivery'],order:'ORD-1040',unread:0,needsHuman:false,csat:5,msgs:[
+    {f:'in',t:'Baby dress set ta peyechi, quality khub valo!',tm:'Yesterday'},
+    {f:'agent',who:'Rafi',t:'Alhamdulillah, shune khub khushi holam apu. Aro kichu lagle janaben.',tm:'Yesterday'}]},
+  {id:'c4',name:'Mehedi Hasan',phone:'+880 1620-556677',status:'pending',priority:'normal',assignee:'',tags:['price','new-lead'],order:'',unread:2,needsHuman:true,csat:null,msgs:[
+    {f:'in',t:'Polo shirt er price koto? 2 ta nile discount ache?',tm:'11:02 AM'},
+    {f:'auto',t:'Thanks for asking! Please share the product name or a screenshot and we will confirm the exact price with any running offer.',tm:'11:02 AM'},
+    {f:'in',t:'Screenshot dilam. Lal ar kalo colour lagbe, size L.',tm:'11:05 AM'}]},
+  {id:'c5',name:'Kamrul Hasan',phone:'+880 1830-990011',status:'open',priority:'urgent',assignee:'admin',tags:['refund','complaint'],order:'ORD-1037',unread:1,needsHuman:true,csat:2,msgs:[
+    {f:'in',t:'Smart watch ta 2 din ei nosto hoye geche. Ami refund chai.',tm:'8:31 AM'},
+    {f:'auto',t:'Sorry for the trouble. You can return within 7 days if the product is unused. Please share your order ID and a photo — our team will arrange pickup and refund.',tm:'8:31 AM'},
+    {f:'in',t:'Order ORD-1037. Photo pathiyechi. Kobe taka ferot pabo?',tm:'8:34 AM'}]},
+  {id:'c6',name:'Nusrat Jahan',phone:'+880 1744-334455',status:'resolved',priority:'low',assignee:'sadia',tags:['payment'],order:'ORD-1038',unread:0,needsHuman:false,csat:4,msgs:[
+    {f:'in',t:'Bkash e payment korechi, last digit 4521.',tm:'Yesterday'},
+    {f:'agent',who:'Sadia',t:'Payment confirm hoyeche apu. Dhonnobad!',tm:'Yesterday'}]},
+  {id:'c7',name:'Rina Begum',phone:'+880 1955-667788',status:'open',priority:'normal',assignee:'tanvir',tags:['vip','order'],order:'ORD-1036',unread:0,needsHuman:false,csat:null,msgs:[
+    {f:'in',t:'Jamdani saree ta ki Eid er age pabo?',tm:'12:10 PM'},
+    {f:'agent',who:'Tanvir',t:'Ji apu, kalkei delivery hoye jabe in sha Allah. Eid er agei paben.',tm:'12:14 PM'}]},
+  {id:'c8',name:'Tanvir Ahmed',phone:'+880 1611-223398',status:'pending',priority:'normal',assignee:'',tags:['wholesale','new-lead'],order:'',unread:1,needsHuman:true,csat:null,msgs:[
+    {f:'in',t:'Ami Narayanganj theke bolchi. Wholesale e 50 pcs polo shirt er rate koto porbe?',tm:'12:40 PM'},
+    {f:'auto',t:'Yes, we offer wholesale pricing on 20+ pieces. Tell us the product and quantity — our sales team will send the rate chart.',tm:'12:40 PM'}]},
+  {id:'c9',name:'Sultana Razia',phone:'+880 1822-110099',status:'open',priority:'low',assignee:'agent',tags:['price'],order:'',unread:0,needsHuman:false,csat:null,msgs:[
+    {f:'in',t:'Delivery charge koto Dhaka r baire?',tm:'1:05 PM'},
+    {f:'auto',t:'Delivery charge is ৳70 inside Dhaka and ৳130 outside Dhaka. Cash on delivery is available everywhere in Bangladesh.',tm:'1:05 PM'},
+    {f:'in',t:'Accha, order korte chai. Address pathacchi.',tm:'1:07 PM'}]},
+  {id:'c10',name:'Hasan Mahmud',phone:'+880 1733-445520',status:'resolved',priority:'normal',assignee:'tanvir',tags:['order','delivery'],order:'',unread:0,needsHuman:false,csat:5,msgs:[
+    {f:'in',t:'Product peyechi, sob thik ache. Dhonnobad.',tm:'Yesterday'},
+    {f:'agent',who:'Tanvir',t:'Apnakeo dhonnobad bhaiya. Valo thakben!',tm:'Yesterday'}]}],
+ notes:{c5:[{who:'Nazmul (Admin)',t:'Courier pickup booked. Refund ৳2,490 after QC check — priority.',tm:'9:00 AM'}],c1:[{who:'Rafi',t:'Customer prefers afternoon delivery.',tm:'10:30 AM'}]},
+ week:[{d:'Sat',n:38},{d:'Sun',n:44},{d:'Mon',n:61},{d:'Tue',n:57},{d:'Wed',n:72},{d:'Thu',n:66},{d:'Fri',n:49}]
+}}
+let S; try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
+let me=null,view='dashboard',curConv='c1',convFilter='all',convSearch='',ticketFilter='all',orderSearch='';
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const money=n=>'৳'+Number(n).toLocaleString('en-IN');
+const agentName=id=>(AGENTS.find(a=>a.id===id)||{}).name||'Unassigned';
+const initials=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const nowTm=()=>new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3200)}
+function openModal(h){$('#mcard').innerHTML=h;$('#modal').style.display='flex'}
+function closeModal(){$('#modal').style.display='none'}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+/* ---------- Auth & shell ---------- */
+function quickLogin(r){$('#liUser').value=r+'@wadesk.demo';$('#liPass').value=r+'123';doLogin()}
+function doLogin(){
+  const u=$('#liUser').value.trim().toLowerCase(),p=$('#liPass').value;
+  if((u==='admin@wadesk.demo'||u==='admin')&&p==='admin123')me={id:'admin',name:'Nazmul',role:'Admin'};
+  else if((u==='agent@wadesk.demo'||u==='agent')&&p==='agent123')me={id:'agent',name:'Rafi',role:'Agent'};
+  else{toast('Wrong email or password. Try the demo accounts shown above.');return}
+  $('#login').style.display='none';$('#app').style.display='block';render();
+  toast('Welcome, '+me.name+' ('+me.role+')');
+}
+function logout(){me=null;$('#app').style.display='none';$('#login').style.display='grid'}
+const NAV=[['dashboard','▦','Dashboard'],['inbox','✉','Shared Inbox'],['tickets','🎫','Tickets'],['faq','⚡','FAQ Auto-Replies'],['orders','📦','Orders'],['analytics','📊','Analytics'],['settings','⚙','Team & Settings']];
+function render(){
+  $('#bizLine').textContent=S.biz.name+' · '+S.biz.phone;
+  const unread=S.convs.reduce((a,c)=>a+c.unread,0);
+  $('#nav').innerHTML=NAV.map(n=>`<button class="${view===n[0]?'on':''}" onclick="go('${n[0]}')">${n[1]} ${n[2]}${n[0]==='inbox'&&unread?`<span class="bdg">${unread}</span>`:''}</button>`).join('');
+  $('#userBox').innerHTML=`<b>${esc(me.name)}</b> · ${me.role}<br><span style="color:#9fd8cb">${me.id}@wadesk.demo</span><br><button class="small ghost" style="margin-top:8px" onclick="logout()">Sign out</button>`;
+  ({dashboard:vDash,inbox:vInbox,tickets:vTickets,faq:vFaq,orders:vOrders,analytics:vAnalytics,settings:vSettings}[view])();
+}
+function go(v){view=v;render();window.scrollTo(0,0)}
+const statusTag=s=>({open:'<span class="tag t-amber">Open</span>',pending:'<span class="tag t-blue">Pending</span>',resolved:'<span class="tag t-green">Resolved</span>'}[s]||s);
+const priTag=p=>({urgent:'<span class="tag t-red">Urgent</span>',high:'<span class="tag t-amber">High</span>',normal:'<span class="tag t-grey">Normal</span>',low:'<span class="tag t-grey">Low</span>'}[p]||p);
+const tagChip=t=>`<span class="tag ${t==='complaint'||t==='refund'?'t-red':t==='vip'?'t-purple':t==='wholesale'||t==='new-lead'?'t-blue':'t-wa'}">${esc(t)}</span>`;
+const orderTag=s=>`<span class="tag ${s==='Delivered'?'t-green':s==='Returned'?'t-red':s==='Out for delivery'?'t-amber':'t-blue'}">${esc(s)}</span>`;
+
+/* ---------- Dashboard ---------- */
+function vDash(){
+  const open=S.convs.filter(c=>c.status==='open').length,pend=S.convs.filter(c=>c.status==='pending').length,
+  res=S.convs.filter(c=>c.status==='resolved').length,un=S.convs.filter(c=>!c.assignee&&c.status!=='resolved').length,
+  human=S.convs.filter(c=>c.needsHuman&&c.status!=='resolved'),hits=S.faqs.reduce((a,f)=>a+f.hits,0);
+  const csat=S.convs.filter(c=>c.csat);const avgCsat=csat.length?(csat.reduce((a,c)=>a+c.csat,0)/csat.length).toFixed(1):'—';
+  $('#main').innerHTML=`
+  <div class="top"><div><h2>Support Dashboard</h2><p>${esc(S.biz.name)} · ${esc(S.biz.hours)} · Auto-replies ${S.biz.autoOn?'<b style="color:var(--wa)">ON</b>':'<b style="color:var(--red)">OFF</b>'}</p></div>
+  <div style="display:flex;gap:9px"><button class="ghost" onclick="simulateRandom()">▶ Simulate incoming chat</button><button class="btn" onclick="go('inbox')">Open shared inbox</button></div></div>
+  <div class="grid kpis">
+    <div class="card kpi"><span>Open conversations</span><b>${open}</b><em>${pend} pending · ${un} unassigned</em></div>
+    <div class="card kpi"><span>Resolved this week</span><b>${res+41}</b><em>▲ 12% vs last week</em></div>
+    <div class="card kpi"><span>FAQ auto-replies sent</span><b>${hits}</b><em>~63% answered instantly</em></div>
+    <div class="card kpi"><span>Customer rating (CSAT)</span><b>${avgCsat} ★</b><em>from ${csat.length} rated chats</em></div>
+  </div>
+  <div class="grid two" style="margin-top:16px">
+    <div class="card"><h3>Needs a human now (${human.length})</h3>
+      ${human.length?human.map(c=>`<div class="row"><div style="display:flex;gap:11px;align-items:center"><div class="ava sm">${initials(c.name)}</div><div><b>${esc(c.name)}</b> ${priTag(c.priority)}<br><span style="color:var(--mut);font-size:13px">${esc(c.msgs[c.msgs.length-1].t.slice(0,64))}…</span></div></div><button class="small btn" onclick="openConv('${c.id}')">Reply</button></div>`).join(''):'<p style="color:var(--mut)">All caught up. Auto-replies are handling the rest.</p>'}
+      <h3 style="margin-top:22px">Queue by status</h3>
+      ${[['Open',open,'var(--amber)'],['Pending',pend,'#3b82f6'],['Resolved',res,'var(--wa2)']].map(r=>`<div class="row"><span>${r[0]}</span><span style="flex:1;margin:0 14px"><span class="bar"><i style="width:${Math.max(6,r[1]/Math.max(1,S.convs.length)*100)}%;background:${r[2]}"></i></span></span><b>${r[1]}</b></div>`).join('')}
+    </div>
+    <div class="card"><h3>Top auto-replies</h3>
+      ${[...S.faqs].sort((a,b)=>b.hits-a.hits).slice(0,5).map(f=>`<div class="row"><span>${esc(f.q)}</span><b>${f.hits}×</b></div>`).join('')}
+      <h3 style="margin-top:22px">Team online</h3>
+      ${AGENTS.map(a=>`<div class="row"><span style="display:flex;gap:10px;align-items:center"><span class="ava sm">${initials(a.name)}</span>${esc(a.name)}</span><span class="tag t-green">● Online</span></div>`).join('')}
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Recent conversations</h3><div style="overflow-x:auto"><table>
+    <tr><th>Customer</th><th>Last message</th><th>Tags</th><th>Status</th><th>Assigned</th><th></th></tr>
+    ${S.convs.slice(0,6).map(c=>`<tr><td><b>${esc(c.name)}</b><br><span style="color:var(--mut);font-size:12.5px">${esc(c.phone)}</span></td><td style="max-width:340px">${esc(c.msgs[c.msgs.length-1].t.slice(0,80))}</td><td>${c.tags.map(tagChip).join(' ')}</td><td>${statusTag(c.status)}</td><td>${esc(agentName(c.assignee))}</td><td><button class="small ghost" onclick="openConv('${c.id}')">Open</button></td></tr>`).join('')}
+  </table></div></div>`;
+}
+function openConv(id){curConv=id;view='inbox';render();const w=$('#inboxWrap');if(w)w.classList.add('showchat')}
+
+/* ---------- Auto-reply engine (simulated) ---------- */
+function matchFaq(text){
+  const t=' '+text.toLowerCase()+' ';
+  const ord=text.toUpperCase().match(/ORD-\d+/);
+  for(const f of S.faqs){if(!f.on)continue;
+    if(f.a==='__ORDER__'&&ord){const o=S.orders.find(x=>x.id===ord[0]);
+      if(o){f.hits++;return{faq:f,reply:`Your order ${o.id} (${o.item}, ${money(o.amount)}) is currently: ${o.status}. Expected: ${o.eta}${o.courier!=='—'?' · Courier: '+o.courier:''}. We will message you if anything changes.`}}
+      return{faq:f,reply:`Sorry, I could not find order ${ord[0]}. Please check the order ID, or an agent will help you shortly.`,human:true}}
+  }
+  // Longest keyword wins, so "delivery charge koto" beats the generic price keyword "koto"
+  let best=null;
+  for(const f of S.faqs){if(!f.on)continue;
+    for(const k of f.keys.split(',')){const kw=k.trim().toLowerCase();
+      if(kw&&t.includes(kw)&&(!best||kw.length>best.kw.length))best={f,kw}}}
+  if(best){const f=best.f;f.hits++;
+    if(f.a==='__ORDER__')return{faq:f,reply:'Please share your order ID (for example ORD-1042) and I will check the delivery status right away.'};
+    return{faq:f,reply:f.a};
+  }
+  return null;
+}
+const SIM_POOL=[
+ 'Assalamu alaikum, delivery charge koto outside Dhaka?',
+ 'Amar order ORD-1041 kobe pabo?',
+ 'Cash on delivery ache ki?',
+ 'Ei product tar price koto? Screenshot dilam.',
+ 'Shop kokhon open thake?',
+ 'Wholesale rate jante chai, 30 pcs lagbe.',
+ 'Product ta valo lageni, return korte chai.',
+ 'Apnader showroom er address koi?'];
+function simulateRandom(){
+  const c=S.convs[Math.floor(Math.random()*S.convs.length)];
+  const text=SIM_POOL[Math.floor(Math.random()*SIM_POOL.length)];
+  receiveMsg(c.id,text);
+  toast('New simulated message from '+c.name);
+  if(view!=='inbox')openConv(c.id);else render();
+}
+function receiveMsg(convId,text){
+  const c=S.convs.find(x=>x.id===convId);if(!c)return;
+  c.msgs.push({f:'in',t:text,tm:nowTm()});c.unread++;if(c.status==='resolved')c.status='open';
+  save();
+  if(S.biz.autoOn){
+    setTimeout(()=>{c.typing=true;if(view==='inbox')renderInboxOnly()},500);
+    setTimeout(()=>{
+      c.typing=false;const m=matchFaq(text);
+      if(m){c.msgs.push({f:'auto',t:m.reply,tm:nowTm()});c.needsHuman=!!m.human}
+      else{c.msgs.push({f:'auto',t:S.biz.fallback,tm:nowTm()});c.needsHuman=true}
+      save();render();
+    },1900);
+  }else{c.needsHuman=true;save()}
+}
+/* ---------- Shared inbox ---------- */
+function vInbox(){
+  $('#main').innerHTML=`
+  <div class="top"><div><h2>Shared Inbox</h2><p>Whole team, one WhatsApp number — simulated demo conversations</p></div>
+  <div style="display:flex;gap:9px"><button class="ghost" onclick="simulateRandom()">▶ Simulate incoming</button><button class="btn" onclick="newConvModal()">+ New conversation</button></div></div>
+  <div class="inboxwrap" id="inboxWrap"></div>`;
+  renderInboxOnly();
+}
+function filteredConvs(){
+  return S.convs.filter(c=>{
+    if(convSearch&&!(c.name+' '+c.phone+' '+c.tags.join(' ')).toLowerCase().includes(convSearch.toLowerCase()))return false;
+    if(convFilter==='all')return true;
+    if(convFilter==='unassigned')return !c.assignee&&c.status!=='resolved';
+    if(convFilter==='mine')return c.assignee===me.id;
+    if(convFilter==='human')return c.needsHuman&&c.status!=='resolved';
+    return c.status===convFilter;
+  });
+}
+function renderInboxOnly(){
+  const w=$('#inboxWrap');if(!w)return;
+  const c=S.convs.find(x=>x.id===curConv)||S.convs[0];curConv=c.id;
+  const list=filteredConvs();
+  const ord=S.orders.find(o=>o.id===c.order);
+  w.innerHTML=`
+  <div class="convlist">
+    <div class="convhead">
+      <input placeholder="Search name, phone or tag…" value="${esc(convSearch)}" oninput="convSearch=this.value;renderInboxOnly();this.focus();this.setSelectionRange(99,99)">
+      <div class="chips" style="margin-top:10px">
+        ${[['all','All'],['open','Open'],['pending','Pending'],['resolved','Resolved'],['unassigned','Unassigned'],['mine','Mine'],['human','Needs human']].map(f=>`<button class="chip ${convFilter===f[0]?'on':''}" onclick="convFilter='${f[0]}';renderInboxOnly()">${f[1]}</button>`).join('')}
+      </div>
+    </div>
+    <div class="convscroll">
+      ${list.length?list.map(x=>{const last=x.msgs[x.msgs.length-1];return `
+      <div class="conv ${x.id===c.id?'on':''}" onclick="pickConv('${x.id}')">
+        <div class="ava">${initials(x.name)}</div>
+        <div style="flex:1;min-width:0">
+          <div class="nm"><span>${esc(x.name)} ${x.needsHuman&&x.status!=='resolved'?'🖐':''}</span><span class="tm">${esc(last.tm)}</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="pv">${last.f==='in'?'':last.f==='auto'?'⚡ ':''}${esc(last.t)}</span>${x.unread?`<span class="unread">${x.unread}</span>`:''}</div>
+          <div style="margin-top:5px;display:flex;gap:4px;flex-wrap:wrap">${x.tags.map(tagChip).join('')}${x.assignee?'':'<span class="tag t-red">Unassigned</span>'}</div>
+        </div>
+      </div>`}).join(''):'<p style="padding:22px;color:var(--mut)">No conversations match.</p>'}
+    </div>
+  </div>
+  <div class="chatpane">
+    <div class="chathead">
+      <button class="ghost small backbtn" onclick="document.getElementById('inboxWrap').classList.remove('showchat')">←</button>
+      <div class="ava">${initials(c.name)}</div>
+      <div style="flex:1"><b>${esc(c.name)}</b><span>${esc(c.phone)} · ${c.status==='resolved'?'Resolved':'online'}</span></div>
+      ${statusTag(c.status)} ${priTag(c.priority)}
+      <button class="ghost small" onclick="document.getElementById('sidePane').classList.toggle('open')">Details</button>
+    </div>
+    <div class="msgs" id="msgs">
+      <div class="sysnote">Simulated conversation — in production this pane connects to your WhatsApp Business number.</div>
+      ${c.msgs.map(m=>m.f==='in'
+        ?`<div class="bub in">${esc(m.t)}<small>${esc(m.tm)}</small></div>`
+        :m.f==='note'
+        ?`<div class="bub out note"><span class="autotag" style="color:#a16207">Internal note · ${esc(m.who||'')}</span><br>${esc(m.t)}<small>${esc(m.tm)}</small></div>`
+        :`<div class="bub out">${m.f==='auto'?'<span class="autotag">⚡ Auto-reply</span><br>':m.who?`<span class="autotag">${esc(m.who)}</span><br>`:''}${esc(m.t)}<small>${esc(m.tm)} ✓✓</small></div>`).join('')}
+      ${c.typing?'<div class="typing"><i></i><i></i><i></i></div>':''}
+    </div>
+    <div class="composer">
+      <div class="quickrow">
+        ${S.faqs.filter(f=>f.on).slice(0,5).map(f=>`<button class="qr" onclick="insertQuick(${f.id})">⚡ ${esc(f.q)}</button>`).join('')}
+        ${ord?`<button class="qr" onclick="sendOrderStatus()">📦 Send ${esc(ord.id)} status</button>`:''}
+        <button class="qr" onclick="handoverModal()">🖐 Handover</button>
+      </div>
+      <div class="sendrow">
+        <textarea id="composer" placeholder="Type a reply as ${esc(me.name)}… (Enter to send)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg()}"></textarea>
+        <button class="sendbtn" onclick="sendMsg()" title="Send">➤</button>
+      </div>
+    </div>
+  </div>
+  <div class="sidepane" id="sidePane">
+    <div style="text-align:center"><div class="ava" style="width:64px;height:64px;font-size:22px;margin:0 auto 8px">${initials(c.name)}</div>
+    <b style="font-size:17px">${esc(c.name)}</b><div style="color:var(--mut);font-size:13px">${esc(c.phone)}</div>
+    ${c.csat?`<div style="margin-top:6px;color:var(--amber);font-weight:800">${'★'.repeat(c.csat)}${'☆'.repeat(5-c.csat)}</div>`:''}</div>
+    <h4>Ticket</h4>
+    <label>Status</label>
+    <select onchange="setConv('status',this.value)">${['open','pending','resolved'].map(s=>`<option ${c.status===s?'selected':''}>${s}</option>`).join('')}</select>
+    <label>Priority</label>
+    <select onchange="setConv('priority',this.value)">${['low','normal','high','urgent'].map(s=>`<option ${c.priority===s?'selected':''}>${s}</option>`).join('')}</select>
+    <label>Assigned to (handover)</label>
+    <select onchange="assignConv(this.value)"><option value="">— Unassigned —</option>${AGENTS.map(a=>`<option value="${a.id}" ${c.assignee===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
+    ${c.needsHuman&&c.status!=='resolved'?'<div class="simchip" style="margin:12px 0 0;background:#fef3c7;color:#92400e;border-color:#f59e0b">🖐 Auto-reply could not finish this — a human should take over.</div>':''}
+    <h4>Tags</h4>
+    <div>${c.tags.map(t=>`<span class="tagx">${esc(t)}<button onclick="removeTag('${esc(t)}')">×</button></span>`).join('')||'<span style="color:var(--mut);font-size:13px">No tags yet</span>'}</div>
+    <div style="display:flex;gap:7px;margin-top:6px"><select id="tagPick">${ALLTAGS.filter(t=>!c.tags.includes(t)).map(t=>`<option>${t}</option>`).join('')}</select><button class="btn small" onclick="addTag()">Add</button></div>
+    <h4>Linked order</h4>
+    ${ord?`<div class="kv"><span>${esc(ord.id)}</span><b>${money(ord.amount)}</b></div>
+    <div class="kv"><span>Item</span><b style="text-align:right">${esc(ord.item)}</b></div>
+    <div class="kv"><span>Status</span>${orderTag(ord.status)}</div>
+    <div class="kv"><span>Expected</span><b>${esc(ord.eta)}</b></div>
+    <button class="btn2 small" style="width:100%;margin-top:10px" onclick="sendOrderStatus()">Send status to customer</button>`
+    :`<select id="orderPick"><option value="">— Link an order —</option>${S.orders.map(o=>`<option value="${o.id}">${o.id} · ${esc(o.customer)} · ${money(o.amount)}</option>`).join('')}</select>
+    <button class="ghost small" style="width:100%;margin-top:8px" onclick="linkOrder()">Link order</button>`}
+    <h4>Internal notes</h4>
+    ${(S.notes[c.id]||[]).map(n=>`<div style="background:#fff7d6;border:1px dashed #eab308;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:8px"><b>${esc(n.who)}</b> · ${esc(n.tm)}<br>${esc(n.t)}</div>`).join('')||'<p style="color:var(--mut);font-size:13px">No notes. Notes are never sent to the customer.</p>'}
+    <textarea id="noteText" rows="2" placeholder="Add an internal note…"></textarea>
+    <button class="ghost small" style="width:100%;margin-top:8px" onclick="addNote()">Add note</button>
+    <h4>Test this customer</h4>
+    <button class="ghost small" style="width:100%" onclick="simulateHere()">▶ Simulate their next message</button>
+  </div>`;
+  const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight;
+  const badge=document.querySelector('#nav .bdg');const unread=S.convs.reduce((a,x)=>a+x.unread,0);
+  if(badge)badge.textContent=unread;
+}
+function pickConv(id){curConv=id;const c=S.convs.find(x=>x.id===id);c.unread=0;save();renderInboxOnly();$('#inboxWrap').classList.add('showchat')}
+function cur(){return S.convs.find(x=>x.id===curConv)}
+function setConv(k,v){cur()[k]=v;if(k==='status'&&v==='resolved'){cur().needsHuman=false;toast('Conversation resolved. CSAT survey would be sent now.')}save();render()}
+function assignConv(id){const c=cur();c.assignee=id;if(id)c.needsHuman=false;save();render();toast(id?'Handed over to '+agentName(id):'Unassigned')}
+function addTag(){const t=$('#tagPick').value;if(t&&!cur().tags.includes(t)){cur().tags.push(t);save();renderInboxOnly()}}
+function removeTag(t){cur().tags=cur().tags.filter(x=>x!==t);save();renderInboxOnly()}
+function linkOrder(){const v=$('#orderPick').value;if(v){cur().order=v;save();renderInboxOnly();toast('Order '+v+' linked')}}
+function addNote(){const t=$('#noteText').value.trim();if(!t)return;const c=cur();(S.notes[c.id]=S.notes[c.id]||[]).push({who:me.name+' ('+me.role+')',t,tm:nowTm()});save();renderInboxOnly();toast('Internal note saved')}
+function insertQuick(fid){const f=S.faqs.find(x=>x.id===fid);const ta=$('#composer');
+  ta.value=f.a==='__ORDER__'?'Please share your order ID (for example ORD-1042) and I will check the delivery status right away.':f.a;ta.focus()}
+function sendMsg(){const ta=$('#composer');const t=ta.value.trim();if(!t)return;const c=cur();
+  c.msgs.push({f:'agent',who:me.name,t,tm:nowTm()});c.needsHuman=false;if(c.status==='resolved')c.status='open';if(!c.assignee)c.assignee=me.id;
+  save();renderInboxOnly()}
+function sendOrderStatus(){const c=cur();const o=S.orders.find(x=>x.id===c.order);if(!o)return;
+  c.msgs.push({f:'agent',who:me.name,t:`Update on your order ${o.id} (${o.item}, ${money(o.amount)}): ${o.status}. Expected: ${o.eta}${o.courier!=='—'?' · Courier: '+o.courier:''}. Thank you for your patience!`,tm:nowTm()});
+  c.needsHuman=false;save();renderInboxOnly();toast('Order status sent to '+c.name)}
+function simulateHere(){const text=SIM_POOL[Math.floor(Math.random()*SIM_POOL.length)];receiveMsg(curConv,text);renderInboxOnly()}
+function handoverModal(){const c=cur();openModal(`<h3 style="font-size:20px;margin-bottom:6px">Hand over conversation</h3>
+  <p class="sub">Transfer <b>${esc(c.name)}</b> to a teammate with full chat history and notes.</p>
+  <label>Hand over to</label><select id="hoTo">${AGENTS.filter(a=>a.id!==me.id).map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select>
+  <label>Reason / note for teammate</label><textarea id="hoNote" rows="3" placeholder="e.g. Refund case — needs admin approval"></textarea>
+  <div style="display:flex;gap:9px;margin-top:18px"><button class="btn" style="flex:1" onclick="doHandover()">Hand over</button><button class="ghost" onclick="closeModal()">Cancel</button></div>`)}
+function doHandover(){const c=cur();const to=$('#hoTo').value,note=$('#hoNote').value.trim();
+  c.assignee=to;c.needsHuman=false;
+  (S.notes[c.id]=S.notes[c.id]||[]).push({who:me.name,t:'Handover to '+agentName(to)+(note?': '+note:''),tm:nowTm()});
+  save();closeModal();render();toast('Handed over to '+agentName(to))}
+function newConvModal(){openModal(`<h3 style="font-size:20px;margin-bottom:6px">New conversation</h3>
+  <p class="sub">Start a simulated chat (in production: message a customer who opted in).</p>
+  <label>Customer name</label><input id="ncName" placeholder="e.g. Abdul Karim">
+  <label>WhatsApp number</label><input id="ncPhone" placeholder="+880 1XXX-XXXXXX">
+  <label>First message from customer</label><textarea id="ncMsg" rows="3" placeholder="Assalamu alaikum, delivery charge koto?"></textarea>
+  <div style="display:flex;gap:9px;margin-top:18px"><button class="btn" style="flex:1" onclick="doNewConv()">Create & auto-reply</button><button class="ghost" onclick="closeModal()">Cancel</button></div>`)}
+function doNewConv(){const name=$('#ncName').value.trim()||'New Customer',phone=$('#ncPhone').value.trim()||'+880 1700-000000',msg=$('#ncMsg').value.trim()||'Assalamu alaikum!';
+  const id='c'+Date.now();S.convs.unshift({id,name,phone,status:'open',priority:'normal',assignee:'',tags:['new-lead'],order:'',unread:0,needsHuman:false,csat:null,msgs:[{f:'auto',t:S.biz.welcome,tm:nowTm()}]});
+  save();closeModal();curConv=id;render();receiveMsg(id,msg)}
+/* ---------- Tickets ---------- */
+function vTickets(){
+  const rows=S.convs.filter(c=>ticketFilter==='all'||c.status===ticketFilter||(ticketFilter==='unassigned'&&!c.assignee&&c.status!=='resolved'));
+  $('#main').innerHTML=`
+  <div class="top"><div><h2>Tickets</h2><p>Every conversation is a ticket — tag it, assign it, close it</p></div>
+  <button class="ghost" onclick="exportCsv()">⬇ Export CSV</button></div>
+  <div class="chips" style="margin-bottom:16px">${[['all','All'],['open','Open'],['pending','Pending'],['resolved','Resolved'],['unassigned','Unassigned']].map(f=>`<button class="chip ${ticketFilter===f[0]?'on':''}" onclick="ticketFilter='${f[0]}';render()">${f[1]}</button>`).join('')}</div>
+  <div class="card" style="overflow-x:auto"><table>
+    <tr><th>Ticket</th><th>Customer</th><th>Tags</th><th>Priority</th><th>Status</th><th>Assigned</th><th>Order</th><th>Rating</th><th></th></tr>
+    ${rows.map((c,i)=>`<tr><td><b>#${1040+S.convs.indexOf(c)}</b>${c.needsHuman&&c.status!=='resolved'?' 🖐':''}</td>
+      <td><b>${esc(c.name)}</b><br><span style="color:var(--mut);font-size:12.5px">${esc(c.phone)}</span></td>
+      <td>${c.tags.map(tagChip).join(' ')}</td><td>${priTag(c.priority)}</td><td>${statusTag(c.status)}</td>
+      <td>${esc(agentName(c.assignee))}</td><td>${c.order?esc(c.order):'—'}</td>
+      <td>${c.csat?'★'.repeat(c.csat):'—'}</td>
+      <td><button class="small ghost" onclick="openConv('${c.id}')">Open</button></td></tr>`).join('')}
+  </table></div>`;
+}
+function exportCsv(){
+  const csv='ticket,customer,phone,status,priority,assignee,tags,order\n'+S.convs.map((c,i)=>[1040+i,'"'+c.name+'"','"'+c.phone+'"',c.status,c.priority,agentName(c.assignee),'"'+c.tags.join(';')+'"',c.order].join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='wadesk-tickets.csv';a.click();toast('Tickets exported as CSV');
+}
+
+/* ---------- FAQ auto-replies ---------- */
+function vFaq(){
+  $('#main').innerHTML=`
+  <div class="top"><div><h2>FAQ Auto-Replies</h2><p>Keyword rules that answer customers instantly, 24/7 — simulated engine, fully editable</p></div>
+  <div style="display:flex;gap:9px;align-items:center"><span style="font-size:14px;font-weight:700">Auto-replies</span>
+  <label class="switch" style="margin:0"><input type="checkbox" ${S.biz.autoOn?'checked':''} onchange="S.biz.autoOn=this.checked;save();render();toast('Auto-replies '+(this.checked?'ON':'OFF'))"><i></i></label>
+  <button class="btn" onclick="faqModal()">+ New rule</button></div></div>
+  <div class="grid two">
+    <div class="card" style="overflow-x:auto"><table>
+      <tr><th>Rule</th><th>Keywords</th><th>Hits</th><th>On</th><th></th></tr>
+      ${S.faqs.map(f=>`<tr><td><b>${esc(f.q)}</b><br><span style="color:var(--mut);font-size:12.5px">${f.a==='__ORDER__'?'Replies with live order status from the Orders tab':esc(f.a.slice(0,70))+'…'}</span></td>
+        <td style="max-width:210px">${f.keys.split(',').map(k=>`<span class="tag t-grey" style="margin:2px 0">${esc(k.trim())}</span>`).join(' ')}</td>
+        <td><b>${f.hits}</b></td>
+        <td><label class="switch" style="margin:0"><input type="checkbox" ${f.on?'checked':''} onchange="toggleFaq(${f.id},this.checked)"><i></i></label></td>
+        <td style="white-space:nowrap"><button class="small ghost" onclick="faqModal(${f.id})">Edit</button> <button class="small danger" onclick="delFaq(${f.id})">Delete</button></td></tr>`).join('')}
+    </table></div>
+    <div>
+      <div class="card"><h3>🧪 Test the auto-reply engine</h3>
+        <p style="color:var(--mut);font-size:13.5px;margin-bottom:10px">Type like a customer — Bangla, Banglish or English. Try: <i>“amar order ORD-1042 kobe pabo?”</i></p>
+        <textarea id="faqTest" rows="3" placeholder="e.g. delivery charge koto?"></textarea>
+        <button class="btn" style="width:100%;margin-top:10px" onclick="testFaq()">Test message</button>
+        <div id="faqTestOut" style="margin-top:14px"></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h3>Fallback & welcome</h3>
+        <label>Welcome message (new chats)</label><textarea id="bizWelcome" rows="2">${esc(S.biz.welcome)}</textarea>
+        <label>Fallback (no rule matched → human handover)</label><textarea id="bizFallback" rows="3">${esc(S.biz.fallback)}</textarea>
+        <button class="btn small" style="margin-top:12px" onclick="saveBizMsgs()">Save messages</button>
+      </div>
+    </div>
+  </div>`;
+}
+function toggleFaq(id,on){S.faqs.find(f=>f.id===id).on=on;save();toast('Rule '+(on?'enabled':'disabled'))}
+function delFaq(id){S.faqs=S.faqs.filter(f=>f.id!==id);save();render();toast('Rule deleted')}
+function saveBizMsgs(){S.biz.welcome=$('#bizWelcome').value;S.biz.fallback=$('#bizFallback').value;save();toast('Messages saved')}
+function testFaq(){
+  const t=$('#faqTest').value.trim();if(!t)return;
+  const before=S.faqs.map(f=>f.hits);const m=matchFaq(t);S.faqs.forEach((f,i)=>f.hits=before[i]);save();
+  $('#faqTestOut').innerHTML=`<div class="bub in" style="background:#f1f5f9">${esc(t)}</div>
+  ${m?`<div class="bub out"><span class="autotag">⚡ ${esc(m.faq.q)}</span><br>${esc(m.reply)}</div>${m.human?'<p style="color:var(--amber);font-weight:700;font-size:13px">🖐 Also flagged for human handover.</p>':''}`
+     :`<div class="bub out"><span class="autotag">Fallback</span><br>${esc(S.biz.fallback)}</div><p style="color:var(--amber);font-weight:700;font-size:13px">🖐 No rule matched — flagged for human handover.</p>`}`;
+}
+function faqModal(id){
+  const f=id?S.faqs.find(x=>x.id===id):{q:'',keys:'',a:''};
+  openModal(`<h3 style="font-size:20px;margin-bottom:6px">${id?'Edit':'New'} auto-reply rule</h3>
+  <label>Rule name</label><input id="fqName" value="${esc(f.q)}" placeholder="e.g. Delivery charge">
+  <label>Keywords (comma separated, any language)</label><input id="fqKeys" value="${esc(f.keys)}" placeholder="delivery charge, charge koto, delivery fee">
+  <label>Auto-reply text</label><textarea id="fqReply" rows="4" placeholder="Delivery charge is ৳70 inside Dhaka…">${f.a==='__ORDER__'?'':esc(f.a)}</textarea>
+  ${f.a==='__ORDER__'?'<p class="simnote">This is the built-in order-status rule — its reply is generated from the Orders tab.</p>':''}
+  <div style="display:flex;gap:9px;margin-top:18px"><button class="btn" style="flex:1" onclick="saveFaq(${id||0})">Save rule</button><button class="ghost" onclick="closeModal()">Cancel</button></div>`);
+}
+function saveFaq(id){
+  const q=$('#fqName').value.trim(),keys=$('#fqKeys').value.trim(),a=$('#fqReply').value.trim();
+  if(!q||!keys){toast('Rule name and keywords are required');return}
+  if(id){const f=S.faqs.find(x=>x.id===id);f.q=q;f.keys=keys;if(f.a!=='__ORDER__')f.a=a}
+  else S.faqs.push({id:Date.now(),q,keys,a:a||'Thanks for your message!',on:true,hits:0});
+  save();closeModal();render();toast('Auto-reply rule saved');
+}
+
+/* ---------- Orders ---------- */
+function vOrders(){
+  const rows=S.orders.filter(o=>!orderSearch||(o.id+' '+o.customer+' '+o.item).toLowerCase().includes(orderSearch.toLowerCase()));
+  $('#main').innerHTML=`
+  <div class="top"><div><h2>Orders</h2><p>Order-status answers pull from this list — customers just send their order ID</p></div>
+  <button class="btn" onclick="orderModal()">+ Add order</button></div>
+  <div class="card">
+    <input placeholder="Search order ID, customer or item…" value="${esc(orderSearch)}" oninput="orderSearch=this.value;render();const i=document.querySelector('.card input');i.focus();i.setSelectionRange(99,99)" style="max-width:420px;margin-bottom:14px">
+    <div style="overflow-x:auto"><table>
+    <tr><th>Order</th><th>Customer</th><th>Item</th><th>Amount</th><th>Courier</th><th>Expected</th><th>Status</th><th>Change status</th></tr>
+    ${rows.map(o=>`<tr><td><b>${esc(o.id)}</b></td><td>${esc(o.customer)}</td><td>${esc(o.item)}</td><td><b>${money(o.amount)}</b></td><td>${esc(o.courier)}</td><td>${esc(o.eta)}</td><td>${orderTag(o.status)}</td>
+      <td><select style="width:auto;padding:7px 10px" onchange="setOrderStatus('${o.id}',this.value)">${['Processing','Shipped','Out for delivery','Delivered','Returned'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')}
+    </table></div>
+    <p class="simnote">Tip: open Shared Inbox → “Simulate incoming”, or test in FAQ Auto-Replies with an order ID like ORD-1042. The customer gets the status above, instantly.</p>
+  </div>`;
+}
+function setOrderStatus(id,s){const o=S.orders.find(x=>x.id===id);o.status=s;
+  o.eta=s==='Delivered'?'Delivered just now':s==='Out for delivery'?'Today':s==='Shipped'?'Tomorrow':s==='Returned'?'Refund processing':'2–3 days';
+  save();render();toast(id+' → '+s+'. Auto-replies now use the new status.')}
+function orderModal(){openModal(`<h3 style="font-size:20px;margin-bottom:6px">Add order</h3>
+  <label>Customer name</label><input id="oCust" placeholder="e.g. Abdul Karim">
+  <label>Item</label><input id="oItem" placeholder="e.g. Cotton Panjabi (White)">
+  <label>Amount (৳)</label><input id="oAmt" type="number" placeholder="1250">
+  <label>Courier</label><select id="oCourier"><option>Steadfast</option><option>Pathao</option><option>RedX</option><option>—</option></select>
+  <div style="display:flex;gap:9px;margin-top:18px"><button class="btn" style="flex:1" onclick="doAddOrder()">Add order</button><button class="ghost" onclick="closeModal()">Cancel</button></div>`)}
+function doAddOrder(){
+  const n=1043+S.orders.length-7;
+  S.orders.unshift({id:'ORD-'+n,customer:$('#oCust').value.trim()||'Customer',item:$('#oItem').value.trim()||'Item',amount:Number($('#oAmt').value)||0,status:'Processing',eta:'2–3 days',courier:$('#oCourier').value});
+  save();closeModal();render();toast('Order ORD-'+n+' added');
+}
+/* ---------- Analytics ---------- */
+function vAnalytics(){
+  const max=Math.max(...S.week.map(w=>w.n));
+  const tagCount={};S.convs.forEach(c=>c.tags.forEach(t=>tagCount[t]=(tagCount[t]||0)+1));
+  const tags=Object.entries(tagCount).sort((a,b)=>b[1]-a[1]);const tmax=tags.length?tags[0][1]:1;
+  const hits=S.faqs.reduce((a,f)=>a+f.hits,0);
+  const csat=S.convs.filter(c=>c.csat);const avgCsat=csat.length?(csat.reduce((a,c)=>a+c.csat,0)/csat.length).toFixed(1):'—';
+  $('#main').innerHTML=`
+  <div class="top"><div><h2>Analytics</h2><p>Response speed, auto-reply coverage and team performance</p></div>
+  <button class="ghost" onclick="exportCsv()">⬇ Export tickets CSV</button></div>
+  <div class="grid kpis">
+    <div class="card kpi"><span>Conversations this week</span><b>${S.week.reduce((a,w)=>a+w.n,0)}</b><em>▲ 18% vs last week</em></div>
+    <div class="card kpi"><span>Avg. first response</span><b>1m 42s</b><em>auto-replies: instant</em></div>
+    <div class="card kpi"><span>Auto-reply coverage</span><b>63%</b><em>${hits} answers without an agent</em></div>
+    <div class="card kpi"><span>CSAT rating</span><b>${avgCsat} ★</b><em>${csat.length} rated conversations</em></div>
+  </div>
+  <div class="grid two" style="margin-top:16px">
+    <div class="card"><h3>Conversations per day</h3>
+      <div class="cols">${S.week.map(w=>`<div class="col"><b>${w.n}</b><i style="height:${Math.round(w.n/max*120)}px"></i>${w.d}</div>`).join('')}</div>
+      <h3 style="margin-top:24px">What customers ask about (tags)</h3>
+      ${tags.map(t=>`<div class="row"><span style="width:120px">${tagChip(t[0])}</span><span style="flex:1;margin:0 14px"><span class="bar"><i style="width:${t[1]/tmax*100}%"></i></span></span><b>${t[1]}</b></div>`).join('')}
+    </div>
+    <div>
+      <div class="card"><h3>Agent leaderboard</h3>
+        ${AGENTS.map(a=>{const mine=S.convs.filter(c=>c.assignee===a.id);const res=mine.filter(c=>c.status==='resolved').length;
+          return `<div class="row"><span style="display:flex;gap:10px;align-items:center"><span class="ava sm">${initials(a.name)}</span><span><b>${esc(a.name)}</b><br><span style="color:var(--mut);font-size:12.5px">${mine.length} assigned · ${res} resolved</span></span></span><b>${mine.length?Math.round(res/mine.length*100):0}%</b></div>`}).join('')}
+      </div>
+      <div class="card" style="margin-top:16px"><h3>Auto-reply performance</h3>
+        ${[...S.faqs].sort((a,b)=>b.hits-a.hits).map(f=>`<div class="row"><span>${esc(f.q)}</span><span>${f.on?'<span class="tag t-green">On</span>':'<span class="tag t-grey">Off</span>'} <b>${f.hits}×</b></span></div>`).join('')}
+        <p class="simnote">Hours saved estimate: ${Math.round(hits*2.5/60)} agent-hours this month, at ~2.5 min per manual reply.</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- Team & settings ---------- */
+function vSettings(){
+  const admin=me.role==='Admin';
+  $('#main').innerHTML=`
+  <div class="top"><div><h2>Team & Settings</h2><p>${admin?'Business profile, team roles and demo data':'Your profile and business info (admin edits settings)'}</p></div></div>
+  <div class="grid two">
+    <div class="card"><h3>Business profile</h3>
+      <label>Business name</label><input id="setName" value="${esc(S.biz.name)}" ${admin?'':'disabled'}>
+      <label>WhatsApp number</label><input id="setPhone" value="${esc(S.biz.phone)}" ${admin?'':'disabled'}>
+      <label>Support hours</label><input id="setHours" value="${esc(S.biz.hours)}" ${admin?'':'disabled'}>
+      ${admin?'<button class="btn small" style="margin-top:14px" onclick="saveSettings()">Save settings</button>':'<p class="simnote">Signed in as Agent — ask an Admin to change business settings.</p>'}
+      <h3 style="margin-top:26px">Connection status</h3>
+      <div class="kv"><span>Mode</span><span class="tag t-amber">Simulated demo</span></div>
+      <div class="kv"><span>Live WhatsApp API</span><b>Not connected</b></div>
+      <p class="simnote">This package is a complete front-end workspace with a simulated inbox and auto-reply engine. To go live, connect your WhatsApp Business Platform number through a provider (Meta Cloud API, Twilio, 360dialog) and point its webhook at your server — the UI, rules and flows stay the same. See SETUP.md.</p>
+    </div>
+    <div>
+      <div class="card"><h3>Team & roles</h3>
+        ${AGENTS.map(a=>`<div class="row"><span style="display:flex;gap:10px;align-items:center"><span class="ava sm">${initials(a.name)}</span><span><b>${esc(a.name)}</b><br><span style="color:var(--mut);font-size:12.5px">${a.id}@wadesk.demo</span></span></span>
+        <span class="tag ${a.role==='Admin'?'t-purple':'t-wa'}">${a.role}</span></div>`).join('')}
+        <table style="margin-top:14px"><tr><th>Capability</th><th>Admin</th><th>Agent</th></tr>
+        ${[['Shared inbox, replies, handover','✓','✓'],['Tags, notes, order status','✓','✓'],['FAQ rules & fallback','✓','✓'],['Analytics & CSV export','✓','✓'],['Business settings & reset','✓','—']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}
+        </table>
+      </div>
+      <div class="card" style="margin-top:16px"><h3>Demo data</h3>
+        <p style="color:var(--mut);font-size:14px;line-height:1.6">Everything is stored in this browser (localStorage) — refresh-safe, works offline, no server or monthly fee. Export tickets as CSV anytime from Tickets or Analytics.</p>
+        ${admin?'<button class="danger small" style="margin-top:12px" onclick="resetDemo()">Reset demo data</button>':''}
+      </div>
+    </div>
+  </div>`;
+}
+function saveSettings(){S.biz.name=$('#setName').value;S.biz.phone=$('#setPhone').value;S.biz.hours=$('#setHours').value;save();render();toast('Settings saved')}
+function resetDemo(){if(confirm('Reset all demo data to the original seed?')){S=seed();save();curConv='c1';render();toast('Demo data reset')}}
+
+/* ---------- Init (demo deep-links for screenshots / preview) ---------- */
+(function(){
+  const q=new URLSearchParams(location.search);
+  if(q.get('demo')){const r=q.get('demo')==='agent'?'agent':'admin';
+    me=r==='admin'?{id:'admin',name:'Nazmul',role:'Admin'}:{id:'agent',name:'Rafi',role:'Agent'};
+    if(q.get('view'))view=q.get('view');
+    if(q.get('conv'))curConv=q.get('conv');
+    $('#login').style.display='none';$('#app').style.display='block';render();
+  }
+})();
+</script>
+</body></html>
